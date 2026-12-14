@@ -1,7 +1,37 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "PelakFA";
+  src:
+    url("/fonts/pelak/PelakFA-light.woff2") format("woff2"),
+    url("/fonts/pelak/PelakFA-light.woff") format("woff");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PelakFA";
+  src:
+    url("/fonts/pelak/PelakFA-Regular.woff2") format("woff2"),
+    url("/fonts/pelak/PelakFA-Regular.woff") format("woff");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PelakFA";
+  src:
+    url("/fonts/pelak/PelakFA-Bold.woff2") format("woff2"),
+    url("/fonts/pelak/PelakFA-Bold.woff") format("woff");
+  font-weight: 600 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
-  --font-sans: "Vazirmatn", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "PelakFA", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --color-torob: #d73948;
   --color-torob-hover: #be2b39;
 }
@@ -9,7 +39,7 @@
 @layer base {
   html,
   body {
-    font-family: "Vazirmatn", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-family: "PelakFA", ui-sans-serif, system-ui, -apple-system, sans-serif;
     background-color: #f8fafc;
     color: #0f172a;
     -webkit-font-smoothing: antialiased;
