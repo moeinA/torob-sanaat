@@ -46,13 +46,6 @@
   }
 }
 
-.hero-grid-bg {
-  background-image:
-    radial-gradient(circle at 50% 0%, rgba(215, 57, 72, 0.06), transparent 55%),
-    radial-gradient(#cbd5e1 1px, transparent 1px);
-  background-size: 100% 100%, 24px 24px;
-}
-
 .tnum {
   font-feature-settings: "tnum";
 }

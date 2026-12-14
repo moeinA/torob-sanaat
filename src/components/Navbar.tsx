@@ -14,7 +14,7 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <div className="flex items-center gap-6">
           <Link
@@ -37,13 +37,8 @@ export function Navbar() {
                 <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" />
               </svg>
             </span>
-            <span className="flex items-baseline gap-2">
-              <span className="text-xl font-extrabold tracking-tight text-[#D73948]">
-                ترب‌صنعت
-              </span>
-              <span className="hidden rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium text-slate-600 sm:inline-block">
-                فاز ۱
-              </span>
+            <span className="text-xl font-extrabold tracking-tight text-[#D73948]">
+              ترب‌صنعت
             </span>
           </Link>
 
