@@ -75,6 +75,11 @@ export interface WorkshopProvenance {
   inferred_fields: string[];    // Fields extracted/inferred via deterministic rules (strictly no fabricated specs)
 }
 
+export interface WorkshopPriceInfo {
+  mode: "inquiry_only" | "indicative_rate"; // Phase 1 uses "inquiry_only" unless explicitly published
+  label_fa?: string;
+}
+
 export interface Workshop {
   id: string;
   slug: string;
@@ -89,6 +94,8 @@ export interface Workshop {
   batch_tiers: BatchTier[];
   typical_lead_time_days: [number, number] | null;
   capacity_status: CapacityStatus | null;
+  price_info: WorkshopPriceInfo;  // Phase 1 default: { mode: "inquiry_only" } -> CTA "استعلام قیمت مستقیم"
+  reviews_count: number;          // Phase 1 default: 0 -> honest empty state for Phase 2 reviews
   verified: boolean;
   completeness_score: number;     // 0 - 100
   response_rate_pct?: number;
@@ -110,6 +117,8 @@ export interface Mentor {
   years_experience: number;
   specialties: MethodId[];
   topics_fa: string[];            // e.g. ["طراحی قالب", "انتخاب آلیاژ", "تحمل‌پذیری و آب‌بندی"]
+  consultation_fee_toman: number; // Paid consulting fee per session (e.g. 1200000)
+  session_duration_min: number;   // e.g. 45
   consultation_formats_fa: string[];
   bio_fa: string;
   is_demo_profile: true;          // Explicitly labeled illustrative mentor profile in v1
@@ -245,8 +254,12 @@ export interface RejectedMethod {
 
 export interface ManufacturingRecipe {
   id: string;
+  specificity: "concrete" | "vague";
   source_mode: "curated_scenario" | "dynamic_parser" | "llm";
   understood_summary_fa: string;
+  honest_boundary_note_fa?: string; // Shown when specificity === "vague"
+  subsystems_fa?: string[];         // High-level building blocks for vague multi-part ideas
+  clarifying_questions_fa?: string[]; // 2-3 quick refinement prompts for vague ideas
   inferred_quantity_tier: BatchTier;
   steps: RecipeStep[];
   rejected_alternatives: RejectedMethod[];
@@ -268,15 +281,15 @@ export interface AdvisorProvider {
 v1 runs **100% client-side** with zero backend API routes (enabling Next.js `output: 'export'` deployment to **Cloudflare Pages**), while guaranteeing **zero latency, zero API key friction, and deterministic quality** during the 5-minute demo:
 
 1. **Curated High-Craft Showcase Scenarios (Tier 1):**
-   - *Scenario A:* Waterproof aluminum IoT/electronic enclosure (`قاب آلومینیومی ضدآب` / `باکس الکترونیکی`) at low volume (10–100) → `CNC Machining (6061 Aluminum)` + `Hard Anodizing` (explains why die-casting mold isn't economical at 50 units; flags O-ring groove DFM & mentor escalation).
-   - *Scenario B:* Mass-market plastic consumer housing (`قاب پلاستیکی` / `بدنه دستگاه`) at 1,000+ units → `Wire EDM & Mold Making` + `Plastic Injection Molding (ABS/PC)` (explains why 3D printing/CNC fails at unit economics for 2,000+ units; flags draft angles & mold mentor review).
-   - *Scenario C:* Custom industrial stainless/steel mounting brackets (`براکت` / `شاسی ورق` / `سینی فلزی`) at 20–200 units → `Fiber Laser Cutting` + `CNC Sheet Metal Bending` + `Electrostatic Powder Coating`.
-   - *Scenario D:* Single broken mechanical part / spare gear (`چرخ‌دنده` / `قطعه یدکی تکی` / `پروتوتایپ`) → `Reverse Engineering + 3-Axis/4-Axis CNC (CK45/MO40)` or `Industrial 3D Printing`.
+   - *Scenario A (Concrete):* Waterproof aluminum IoT/electronic enclosure (`قاب آلومینیومی ضدآب` / `باکس الکترونیکی`) at low volume (10–100) → `CNC Machining (6061 Aluminum)` + `Hard Anodizing` (explains why die-casting mold isn't economical at 50 units; flags O-ring groove DFM & paid mentor escalation).
+   - *Scenario B (Concrete):* Mass-market plastic consumer housing (`قاب پلاستیکی` / `بدنه دستگاه`) at 1,000+ units → `Wire EDM & Mold Making` + `Plastic Injection Molding (ABS/PC)` (explains why 3D printing/CNC fails at unit economics for 2,000+ units; flags draft angles & mold mentor review).
+   - *Scenario C (Concrete):* Custom industrial stainless/steel mounting brackets (`براکت` / `شاسی ورق` / `سینی فلزی`) at 20–200 units → `Fiber Laser Cutting` + `CNC Sheet Metal Bending` + `Electrostatic Powder Coating`.
+   - *Scenario D (Concrete):* Single broken mechanical part / spare gear (`چرخ‌دنده` / `قطعه یدکی تکی` / `پروتوتایپ`) → `Reverse Engineering + 3-Axis/4-Axis CNC (CK45/MO40)` or `Industrial 3D Printing`.
+   - *Scenario E (Vague Idea):* Broad multi-subsystem product idea (e.g., `می‌خوام یه دستگاه بسته‌بندی کوچک بسازم` or `یه گجت هوشمند خانگی`) → sets `specificity: "vague"`, explains honestly why a single manufacturing recipe would be misleading, lists high-level subsystems (sheet-metal body, machined shaft/rollers, electronics housing), offers 3 clickable clarifying questions (quantity, target material, drawing availability), and prioritizes booking a **paid Industrial Mentor**.
 2. **Dynamic Persian Intent Parser Fallback (Tier 2):**
-   - If the user types any custom Persian prompt that doesn't match a curated scenario verbatim, the parser extracts:
-     - **Quantity** (`\d+` or words like `تکی`, `۵۰ تا`, `هزار عدد`) → determines `BatchTier`.
-     - **Material cues** (`آلومینیوم`, `استیل`, `آهن`, `فولاد`, `پلاستیک`, `برنج`, `پلکسی`) → maps to canonical material IDs.
-     - **Geometry/part cues** (`قاب/باکس/محفظه`, `ورق/براکت/پانل`, `محور/شفت/بوش`, `چرخ‌دنده`, `نمونه/پروتوتایپ`, `ضدآب/IP65`) → synthesizes the ordered `RecipeStep[]`, rejected methods based on quantity tier, DFM checklist, and valid `search_params` that query the live normalized workshop index.
+   - If the user types any custom Persian prompt that doesn't match a curated scenario verbatim, the parser checks specificity first:
+     - **If concrete cues exist** (identifiable part + material or quantity): extracts **Quantity** (`\d+` or words like `تکی`, `۵۰ تا`, `هزار عدد`), **Material cues** (`آلومینیوم`, `استیل`, `آهن`, `فولاد`, `پلاستیک`, `برنج`, `پلکسی`), and **Geometry/part cues** (`قاب/باکس/محفظه`, `ورق/براکت/پانل`, `محور/شفت/بوش`, `چرخ‌دنده`, `نمونه/پروتوتایپ`, `ضدآب/IP65`) → synthesizes ordered `RecipeStep[]`, rejected methods, DFM checklist, and valid `search_params`.
+     - **If too vague** (very short query or broad machine/device request with no material, quantity, or single-part noun): returns `specificity: "vague"` with tailored clarifying questions, relevant starting subsystems, and a paid consultant escalation rather than fabricating precise tolerances.
 
 ### 5.3 Future v2 Drop-In: `LLMAdvisor`
 - In a future backend-enabled phase, an `LLMAdvisor` implementing `AdvisorProvider` can call Gemini or OpenAI with strict JSON schema output matching `ManufacturingRecipe`, grounding recommended `MethodId` and `material` values against §1 and falling back automatically to `ScriptedHybridAdvisor`.

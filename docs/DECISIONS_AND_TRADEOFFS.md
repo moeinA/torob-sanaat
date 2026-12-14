@@ -74,10 +74,35 @@ This document records the core product and engineering decisions made in designi
 
 ---
 
-## Decision 8: Explicit Non-Goals (What We Intentionally Cut for v1)
+## Decision 8: Phase 1 Honest Empty States & CTAs for Price & Quality (Deferring Rates & Reviews to Phase 2)
 
-To ship a focused, deeply usable product rather than a bloated prototype, the following are **explicitly out of scope for v1**:
+- **Choice:** In Phase 1, keep workshop cards and profiles focused on verified capabilities and show clean, honest **Price Inquiry CTAs (`استعلام قیمت مستقیم`)** plus an explicit **Reviews & Quality Empty State** (*«امتیاز کیفیت و نظرات خریداران در فاز ۲ فعال می‌شود»*)—deferring indicative price rates and buyer reviews to **Phase 2**.
+- **Alternative Considered:** Pre-filling synthetic hourly CNC rates or fabricated 4.8★ reviews so cards look closer to retail Torob on day one.
+- **Why This Choice:** Unlike consumer electronics, manufacturing prices depend on drawings, alloys, and tolerances, and most Iranian workshops do not publish public price lists yet. Faking prices or reviews in Phase 1 immediately destroys credibility with real workshop owners and engineers. Honest CTAs + empty states set clear expectations for Phase 2 outreach while keeping the Phase 1 search & comparison flow genuinely useful.
+- **Tradeoff:** Phase 1 comparison compares capabilities, machines, MOQ, lead time, and completeness rather than price numbers—which we explicitly frame as the Phase 1 → Phase 2 roadmap in the PRD and demo.
+
+---
+
+## Decision 9: Paid Industrial Consulting (`مشاوره پولی`) vs. Free Community Q&A
+
+- **Choice:** Structure Industrial Mentorship as **paid consulting sessions** with transparent Toman fees (`consultation_fee_toman`) rather than an unpaid Q&A forum.
+- **Alternative Considered:** Free community Q&A threads or unpaid volunteer mentorship.
+- **Why This Choice:** Senior DFM engineers and veteran `استادکارها` will not sustain high-quality blueprint reviews for free. Making TorobSanaat a **client-acquisition and paid consulting channel** aligns incentives on both supply sides: workshops get paying manufacturing clients, and mentors get paid consulting engagements.
+
+---
+
+## Decision 10: Grounded AI Boundaries (Graceful Vague-Idea Handling)
+
+- **Choice:** Teach `ScriptedHybridAdvisor` to explicitly detect **vague or multi-subsystem ideas** (`specificity: "vague"`) and respond with honest scope limits, high-level building blocks, 2–3 clarifying questions, and a paid consultant escalation—rather than forcing a detailed recipe on underspecified prompts.
+- **Alternative Considered:** Always outputting confident multi-step specs for every input, no matter how ambiguous.
+- **Why This Choice:** For an **AI Product Engineer** submission, showing an AI that knows *when not to overpromise* ("too good to be true" hallucinations) demonstrates far stronger product judgment than flashy but unrealistic answers.
+
+---
+
+## Decision 11: Explicit Non-Goals (What We Intentionally Cut for v1)
+
+To ship a focused, deeply usable product rather than a bloated prototype, the following are **explicitly out of scope for v1 / Phase 1**:
 1. **No automated 3D CAD (.STEP / .IGES) instant price quoting:** Accurate CNC/mold pricing in Iran depends heavily on fluctuating raw material spot prices and fixture complexity; fake auto-prices destroy workshop trust.
 2. **No payment gateway, escrow, or logistics management:** Preserves Torob's asset-light search DNA.
 3. **No workshop ERP / machine scheduling software:** Workshops only need an up-to-date capability profile and a simple capacity status (`ظرفیت آزاد فوری / عادی / شلوغ`).
-4. **No fabricated missing workshop specs or fake reviews:** Unknown crawled fields stay `ثبت نشده`, and demo mentor profiles are explicitly labeled as illustrative demo profiles.
+4. **No fabricated prices, fake reviews, or invented machine specs:** Unknown crawled fields stay `ثبت نشده`, Phase 1 pricing uses direct inquiry CTAs, Phase 1 reviews use clean empty states, and demo mentor profiles are explicitly labeled as illustrative demo profiles.

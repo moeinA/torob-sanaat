@@ -15,10 +15,10 @@ In Iran's manufacturing ecosystem, that model breaks down immediately—because 
 2. **The Unknown-SKU Gap:** Product designers, startups, and small manufacturers often have a *part or idea* (e.g., *"50 waterproof aluminum enclosures for an IoT sensor"*) rather than a machine name. Choosing the wrong manufacturing method (e.g., ordering an injection mold for 50 units instead of CNC + anodizing) wastes tens of millions of Tomans.
 3. **Pure Search Fits Better Than Heavy Middlemen:** Buyers and workshop masters in Iran prefer direct negotiation over phone/WhatsApp after verifying machine capabilities. What is missing is **fast, structured discovery, intent-aware ranking, and upfront manufacturing guidance**.
 
-**TorobSanaat (ترب‌صنعت)** solves this through one unified Torob-style smart bar across three connected pillars:
-- **جستجوی مستقیم کارگاه و ماشین‌آلات (Direct Capability & Machine Search):** Live Persian intent parsing (with removable `برداشت جستجو` chips) lets buyers filter workshops by manufacturing process, machine specs (axes, tonnage, laser power, thickness), material, MOQ, industrial zone (`شهرک صنعتی`), and real workshop data—then compare shops side-by-side.
-- **مشاور هوشمند ساخت (AI Manufacturing Advisor):** Translates plain-Persian intent into a step-by-step **Manufacturing Recipe (`مسیر پیشنهادی ساخت`)** with rejected alternatives, DFM tips, and 1-click links into pre-filtered workshop search and matched mentors.
-- **منتورینگ و راهنمای صنعتی (Industrial Mentorship):** Accessible both directly from the unified search bar alongside workshop/AI results and via the dedicated `/mentors` directory—connecting makers with manufacturing engineers and veteran workshop masters (`استادکارها و مشاوران ساخت`) for DFM and blueprint review.
+**TorobSanaat (ترب‌صنعت)** solves this through one unified Torob-style smart bar across three connected pillars (built with a clear 3-phase evolution—starting with structured capability discovery & honest price/quality empty states in **Phase 1**, and unlocking workshop pricing, verified reviews, and live LLM guidance in **Phase 2**):
+- **جستجوی مستقیم کارگاه و ماشین‌آلات (Direct Capability & Machine Search):** Live Persian intent parsing (with removable `برداشت جستجو` chips) lets buyers filter workshops by manufacturing process, machine specs (axes, tonnage, laser power, thickness), material, MOQ, industrial zone (`شهرک صنعتی`), and real workshop data—then compare shops side-by-side (with direct price-inquiry CTAs and honest Phase 2 review placeholders in Phase 1).
+- **مشاور هوشمند ساخت (AI Manufacturing Advisor):** Grounded, practical guidance: *"you want to make X → you need A and B → here are the exact places to find A and B."* Also handles **vague ideas** honestly (high-level subsystems + 2–3 clarifying questions + paid consultant recommendation instead of overpromising).
+- **منتورینگ و مشاوره تخصصی پولی (Paid Industrial Consulting):** Accessible both directly from the unified search bar alongside workshop/AI results and via `/mentors`—giving makers paid access to experienced manufacturing engineers and workshop masters (`استادکارها`) while generating direct consulting revenue for experts and new paying clients for workshops.
 
 ---
 
@@ -40,16 +40,18 @@ The [Torob AI Product Engineer](https://jobs.torob.com/ai-product-engineer) chal
 
 ## Documentation Index
 
-- **[Product Requirements Document (`docs/PRD.md`)](docs/PRD.md)** — Vision, Torob strategic fit, problem framing, personas, functional specs across all 3 pillars, UX direction, monetization, metrics, and risks.
-- **[Data, Search & AI Specification (`docs/DATA_AND_SEARCH_SPEC.md`)](docs/DATA_AND_SEARCH_SPEC.md)** — Manufacturing taxonomy, TypeScript/JSON data schemas, crawl & Persian normalization pipeline, intent-based ranking formula, explainability rules, and the `AdvisorProvider` architecture (scripted+dynamic v1 with drop-in LLM support).
+- **[Product Requirements Document (`docs/PRD.md`)](docs/PRD.md)** — Vision, "Did you know this market exists?" pitch thesis, 3-phase roadmap (Phase 1 discovery + empty states → Phase 2 pricing & reviews → Phase 3 scale), functional specs across all 3 pillars, paid consulting economics, UX direction, metrics, and risks.
+- **[UX & Wireframes Specification (`docs/WIREFRAMES.md`)](docs/WIREFRAMES.md)** — UX-first design system ("Torob Industrial"), user flow map, screen-by-screen RTL wireframes (including concrete vs. vague AI states, Phase 1 price CTAs & review empty states), and responsive behavior.
+- **[Data, Search & AI Specification (`docs/DATA_AND_SEARCH_SPEC.md`)](docs/DATA_AND_SEARCH_SPEC.md)** — Manufacturing taxonomy, TypeScript/JSON data schemas, crawl & Persian normalization pipeline, intent-based ranking formula, explainability rules, vague-idea handling, and the `AdvisorProvider` architecture.
 - **[Product Decisions & Tradeoffs (`docs/DECISIONS_AND_TRADEOFFS.md`)](docs/DECISIONS_AND_TRADEOFFS.md)** — Explicit engineering and product judgment calls (`تصمیم‌هایی که گرفتی`) and intentional v1 non-goals.
-- **[Demo Scope & Storyboard (`docs/DEMO_SCOPE.md`)](docs/DEMO_SCOPE.md)** — Frontend architecture, screen-by-screen blueprint, interactive "data & ranking inspector", and 5-minute video demo script.
+- **[Demo Scope & Storyboard (`docs/DEMO_SCOPE.md`)](docs/DEMO_SCOPE.md)** — UX-first build sequence, screen blueprint, interactive `/pipeline` inspector, and 5-minute video demo script.
 
 ---
 
-## Project Status & Roadmap
+## Project Status & Build Plan (UX-First)
 
-- [x] **Phase 1 — Product Definition, Architecture & Specs** (`PRD.md`, `DATA_AND_SEARCH_SPEC.md`, `DECISIONS_AND_TRADEOFFS.md`, `DEMO_SCOPE.md`)
-- [ ] **Phase 2 — Real Data Crawl & Persian Normalization Pipeline** (Collect real public Iranian workshop listings, extract machine specs, score completeness)
-- [ ] **Phase 3 — Persian RTL Demo Web App & Deployment** (Next.js App Router, Torob-inspired UI, search/advisor/mentors/pipeline inspector)
-- [ ] **Phase 4 — 5-Minute Challenge Demo Video & Submission**
+- [x] **Step 1 — Product Definition, Architecture & Specs** (`PRD.md`, `DATA_AND_SEARCH_SPEC.md`, `DECISIONS_AND_TRADEOFFS.md`, `DEMO_SCOPE.md`)
+- [x] **Step 2 — UX & Wireframes Specification** (`WIREFRAMES.md`)
+- [ ] **Step 3 — Interactive Persian RTL Frontend Experience** (Next.js static export, "Torob Industrial" UI, unified search, AI concrete + vague states, Phase 1 price/review empty states, paid consulting flows)
+- [ ] **Step 4 — Real Data Crawl & Persian Normalization Backend** (Collect 30–50 real public Iranian workshop listings, extract machine specs, score completeness, power `/pipeline`)
+- [ ] **Step 5 — Cloudflare Pages Deployment & 5-Minute Challenge Demo Video**
