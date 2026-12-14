@@ -57,6 +57,7 @@ export interface Machine {
   brand_model?: string;         // e.g. "DMG MORI DMU 50" or "Haas VF-2"
   axes?: number;                // 3, 4, 5 for CNC
   laser_power_kw?: number;      // e.g. 3, 6, 12 kW
+  max_thickness_mm?: number;    // e.g. 10 mm steel cut capacity
   tonnage?: number;             // e.g. 160, 250 ton for injection/press
   envelope_mm?: {
     x: number;
@@ -71,7 +72,7 @@ export interface WorkshopProvenance {
   source_url: string;
   crawled_at: string;           // ISO timestamp
   raw_text: string;             // Original messy Persian listing
-  enriched_fields: string[];    // Fields inferred/structured vs directly scraped
+  inferred_fields: string[];    // Fields extracted/inferred via deterministic rules (strictly no fabricated specs)
 }
 
 export interface Workshop {
@@ -79,17 +80,17 @@ export interface Workshop {
   slug: string;
   name_fa: string;
   city: string;
-  industrial_zone: string;      // e.g. "شهرک صنعتی شمس‌آباد"
+  industrial_zone: string | null; // e.g. "شهرک صنعتی شمس‌آباد" or null -> "ثبت نشده"
   methods: MethodId[];
   machines: Machine[];
-  materials: string[];          // Canonical material IDs
-  min_moq: number;
-  max_moq?: number;
+  materials: string[];            // Canonical material IDs
+  min_moq: number | null;         // null when absent in raw listing -> "ثبت نشده"
+  max_moq?: number | null;
   batch_tiers: BatchTier[];
-  typical_lead_time_days: [number, number]; // e.g. [4, 7]
-  capacity_status: CapacityStatus;
+  typical_lead_time_days: [number, number] | null;
+  capacity_status: CapacityStatus | null;
   verified: boolean;
-  completeness_score: number;   // 0 - 100
+  completeness_score: number;     // 0 - 100
   response_rate_pct?: number;
   contact: {
     phone?: string;
@@ -101,6 +102,21 @@ export interface Workshop {
   provenance: WorkshopProvenance;
 }
 
+export interface Mentor {
+  id: string;
+  slug: string;
+  name_fa: string;
+  title_fa: string;               // e.g. "مهندس ارشد DFM و ماشین‌کاری CNC"
+  years_experience: number;
+  specialties: MethodId[];
+  topics_fa: string[];            // e.g. ["طراحی قالب", "انتخاب آلیاژ", "تحمل‌پذیری و آب‌بندی"]
+  consultation_formats_fa: string[];
+  bio_fa: string;
+  is_demo_profile: true;          // Explicitly labeled illustrative mentor profile in v1
+}
+
+export type UnifiedSearchMode = "auto" | "workshops" | "mentors";
+
 export interface SearchQueryIntent {
   raw_query: string;
   methods: MethodId[];
@@ -111,6 +127,7 @@ export interface SearchQueryIntent {
   batch_tier?: BatchTier;
   min_axes?: number;
   min_laser_kw?: number;
+  min_thickness_mm?: number;
   min_tonnage?: number;
   only_verified?: boolean;
   only_immediate_capacity?: boolean;
@@ -137,7 +154,7 @@ export interface RankedWorkshopResult {
 To demonstrate Torob's `crawl offers -> normalize messy data` loop faithfully without fabricating fake provenance:
 
 ### 3.1 Stage 1 — Ethical Public Crawl (`data/raw/`)
-- Collect publicly available Iranian workshop profiles from open industrial directories, B2B listing portals, and workshop websites (respecting `robots.txt` and reasonable request intervals).
+- Collect **30–50 real, publicly available Iranian workshop profiles** across all 8 manufacturing methods from open industrial directories, B2B listing portals, and workshop websites (respecting `robots.txt` and reasonable request intervals).
 - Save immutable snapshots in `data/raw/workshops_raw.json` containing `source_name`, `source_url`, `crawled_at`, and the verbatim `raw_text`.
 
 ### 3.2 Stage 2 — Persian Text Normalization (`scripts/normalize/`)
@@ -147,7 +164,7 @@ Before extracting entities, every `raw_text` passes through deterministic Persia
 3. **Spacing & ZWNJ cleanup:** Normalize half-spaces (`نیم‌فاصله`) and strip noisy emojis/Instagram hashtags.
 4. **Synonym canonicalization:** Map variants like `سی ان سی` / `cnc` / `سی‌ان‌سی` → `cnc`, `۵ محور` / `پنج محور` / `5 axis` → `5_axes`, `شمس آباد` → `شمس‌آباد`.
 
-### 3.3 Stage 3 — Spec Extraction & Completeness Scoring (`data/normalized/workshops.json`)
+### 3.3 Stage 3 — Spec Extraction, Strict No-Fabrication Honesty & Completeness Scoring (`data/normalized/workshops.json`)
 - **Rule + dictionary extractors** pull:
   - Methods (`فرز`, `تراش`, `برش لیزر`, `تزریق`, `وایرکات`, `خم`, `آنودایز`)
   - Machine metrics via regex:
@@ -157,19 +174,23 @@ Before extracting entities, every `raw_text` passes through deterministic Persia
     - Sheet thickness: `تا\s*(\d+)\s*(میل|میلیمتر|mm)`
   - Industrial zones & cities via gazetteer matching.
   - Contact numbers (`021`, `09xx`, WhatsApp links).
-- **Provenance honesty:** Any field present in the source listing is kept as scraped; any structured attribute inferred from descriptions (or supplemented for demo richness on real workshops) is explicitly listed in `provenance.enriched_fields` so reviewers can inspect raw vs. structured data transparently in `/pipeline`.
+- **Strict No-Fabrication Policy:** Missing attributes (such as `min_moq`, `typical_lead_time_days`, `capacity_status`, or unmentioned machine specs) are **never fabricated or filled with synthetic numbers**—they remain `null` in `workshops.json` and display honestly as **`ثبت نشده`** in the UI. Any attribute derived deterministically from raw text (e.g., mapping `قبول سفارش تکی` → `min_moq: 1`) is explicitly recorded in `provenance.inferred_fields` so reviewers can inspect raw vs. structured data in `/pipeline`.
 - **Completeness Score (0–100):**
   - Has ≥ 1 method (20 pts) + ≥ 1 machine with spec (25 pts) + ≥ 2 materials (15 pts) + MOQ & lead time (15 pts) + industrial zone & contact (15 pts) + sample works/verification (10 pts).
 
 ---
 
-## 4. Intent-Based Ranking & Explainability Algorithm
+## 4. Unified Query Routing, Intent Ranking & Explainability
 
-### 4.1 Query Intent Extraction
-Given a raw Persian search query like `"فرز CNC ۵ محور آلومینیوم شمس‌آباد تیراژ ۳۰"`:
-1. Normalize Persian text using the same Stage 2 cleaner.
-2. Extract explicit entities (`cnc_machining`, `min_axes: 5`, `aluminum`, `شمس‌آباد`, `desired_quantity: 30` → `batch_tier: "low"`).
-3. Merge with any active sidebar facets.
+### 4.1 Unified Query Router (`detectQueryMode`) & Editable `برداشت جستجو` Chips
+From the homepage unified smart bar (`همه / هوشمند` | `کارگاه و دستگاه` | `منتور صنعتی`):
+- **Mentor Mode (`منتور صنعتی`)** or queries containing mentorship cues (`مشاوره`, `منتور`, `استادکار`, `بررسی نقشه`, `DFM`) route to mentor matching (`/mentors?q=...`).
+- **Idea / Outcome Queries** in `همه / هوشمند` mode (e.g., `"می‌خوام ۵۰ عدد قاب آلومینیومی ضدآب بسازم"` — containing product nouns or intent verbs like `می‌خوام بسازم`, `تولید کنم`, `چطور بسازم` without a specific machine query) route to `/advisor?q=...`, generating the AI recipe + matched workshops + matched mentors.
+- **Direct Spec / Capability Queries** (e.g., `"فرز CNC ۵ محور آلومینیوم شمس‌آباد تیراژ ۳۰"` or `"برش لیزر استیل ۶ میل"`):
+  1. Normalize Persian text using the Stage 2 cleaner.
+  2. Extract explicit entities (`cnc_machining`, `min_axes: 5`, `aluminum`, `شمس‌آباد`, `desired_quantity: 30` → `batch_tier: "low"`, `min_thickness_mm`).
+  3. Render these extracted entities as **removable `برداشت جستجو` chips** above the search results so users can toggle off or adjust any parsed constraint live.
+  4. Merge with active sidebar facets and surface relevant domain mentors alongside ranked workshops.
 
 ### 4.2 Weighted Composite Ranking (`match_score`: 0–100)
 Each candidate workshop is scored across 5 dimensions:
@@ -243,8 +264,8 @@ export interface AdvisorProvider {
 }
 ```
 
-### 5.2 v1 Implementation: `ScriptedHybridAdvisor`
-To guarantee **zero latency, zero API key friction, and deterministic quality** during the 5-minute demo while still responding intelligently to arbitrary Persian inputs:
+### 5.2 v1 Implementation: 100% Client-Side `ScriptedHybridAdvisor`
+v1 runs **100% client-side** with zero backend API routes (enabling Next.js `output: 'export'` deployment to **Cloudflare Pages**), while guaranteeing **zero latency, zero API key friction, and deterministic quality** during the 5-minute demo:
 
 1. **Curated High-Craft Showcase Scenarios (Tier 1):**
    - *Scenario A:* Waterproof aluminum IoT/electronic enclosure (`قاب آلومینیومی ضدآب` / `باکس الکترونیکی`) at low volume (10–100) → `CNC Machining (6061 Aluminum)` + `Hard Anodizing` (explains why die-casting mold isn't economical at 50 units; flags O-ring groove DFM & mentor escalation).
@@ -257,5 +278,5 @@ To guarantee **zero latency, zero API key friction, and deterministic quality** 
      - **Material cues** (`آلومینیوم`, `استیل`, `آهن`, `فولاد`, `پلاستیک`, `برنج`, `پلکسی`) → maps to canonical material IDs.
      - **Geometry/part cues** (`قاب/باکس/محفظه`, `ورق/براکت/پانل`, `محور/شفت/بوش`, `چرخ‌دنده`, `نمونه/پروتوتایپ`, `ضدآب/IP65`) → synthesizes the ordered `RecipeStep[]`, rejected methods based on quantity tier, DFM checklist, and valid `search_params` that query the live normalized workshop index.
 
-### 5.3 v2 Drop-In: `LLMAdvisor`
-- Implements `AdvisorProvider` calling Gemini or OpenAI with strict JSON schema output matching `ManufacturingRecipe`, grounding recommended `MethodId` and `material` values against the taxonomy in §1, and automatically falling back to `ScriptedHybridAdvisor` if offline or rate-limited.
+### 5.3 Future v2 Drop-In: `LLMAdvisor`
+- In a future backend-enabled phase, an `LLMAdvisor` implementing `AdvisorProvider` can call Gemini or OpenAI with strict JSON schema output matching `ManufacturingRecipe`, grounding recommended `MethodId` and `material` values against §1 and falling back automatically to `ScriptedHybridAdvisor`.

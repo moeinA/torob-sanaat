@@ -62,28 +62,36 @@ Picking the wrong process or contacting mismatched shops leads to:
 
 ## 4. Core Product Pillars & Functional Requirements
 
+### Unified Entry & Query Routing Experience
+Consistent with Torob's single-box clarity, the homepage (`/`) centers on **one unified smart search bar** with three subtle mode tabs: **`همه / هوشمند`** (default) | **`کارگاه و دستگاه`** | **`منتور صنعتی`**.
+- **Plain-Persian Idea / Problem Queries** (e.g., *«می‌خوام ۵۰ عدد قاب آلومینیومی ضدآب بسازم»*): Automatically route to the **AI Manufacturing Advisor** experience (`مسیر پیشنهادی ساخت`), immediately paired with matched workshops for each step and relevant industrial mentors.
+- **Direct Machine / Process / Zone Queries** (e.g., *«فرز CNC ۵ محور شمس‌آباد»* or *«برش لیزر استیل ۶ میل»*): Route straight to ranked workshop results with removable **`برداشت جستجو`** intent chips, alongside a strip of relevant mentors for that manufacturing domain.
+- **Mentor Queries or Mode Selection:** Surface matching industrial mentors immediately from the smart bar, while also preserving a dedicated **`/mentors`** directory for open browsing and filtering.
+
 ### Pillar 1: Direct Capability & Machine Search (`جستجوی مستقیم کارگاه و ماشین‌آلات`)
 **Goal:** Deliver a Torob-grade search and comparison experience tailored to manufacturing capabilities.
 
-1. **Search Bar & Persian Intent Parsing**
-   - Supports natural queries mixing Persian and English technical terms (e.g. `فرز CNC 5 محور شمس‌آباد`, `برش لیزر استیل 6 میل`, `تزریق پلاستیک ۲۰۰ تن`).
+1. **Live Persian Intent Parser & Editable `برداشت جستجو` Chips**
+   - Supports natural queries mixing Persian and English technical terms (e.g. `فرز CNC 5 محور شمس‌آباد`, `برش لیزر استیل 6 میل تیراژ ۵۰`, `تزریق پلاستیک ۲۰۰ تن`).
+   - Extracts structured constraints directly from free text (method, material, axes/kW/tonnage/sheet thickness, quantity, industrial zone) and displays them as **removable `برداشت جستجو` chips** above the results so users can refine or clear any inferred constraint in one click.
    - Instant autocomplete suggestions for processes, machines, materials, and industrial zones.
 2. **Domain-Specific Faceted Filters**
    - **Manufacturing Method (`روش تولید`):** CNC Machining, Laser Cutting, Sheet Metal Bending/Punching, Plastic Injection Molding, Industrial 3D Printing, Casting, Surface Finishing (Anodizing/Powder Coating/Plating), Wire EDM & Mold Making.
-   - **Machine Specs (`مشخصات دستگاه`):** Axes (`۳ محور / ۴ محور / ۵ محور`), Laser Power (`kW`), Injection Tonnage (`تن`), Working Envelope (`طول × عرض`).
+   - **Machine Specs (`مشخصات دستگاه`):** Axes (`۳ محور / ۴ محور / ۵ محور`), Laser Power (`kW`), Sheet Thickness (`mm`), Injection Tonnage (`تن`), Working Envelope (`طول × عرض`).
    - **Material (`متریال`):** Aluminum (6061/7075), Mild Steel (ST37), Alloy Steel (CK45/MO40), Stainless Steel (304/316), Brass/Copper, ABS/PC/PA/Teflon/Plexiglass.
    - **Batch Size / MOQ (`تیراژ`):** Prototype (`تکی / نمونه‌سازی`), Low Volume (`۱۰ تا ۱۰۰ عدد`), Medium (`۱۰۰ تا ۱۰۰۰`), Mass Production (`۱۰۰۰+`).
-   - **Location (`شهر و شهرک صنعتی`):** Tehran zones (شمس‌آباد، عباس‌آباد، چهاردانگه، شادآباد، خاوران، خرمدشت), Alborz/Karaj, Isfahan, Tabriz, Mashhad.
+   - **Location (`شهر و شهرک صنعتی`):** Fast industrial-zone (`شهرک صنعتی`) filter chips covering Tehran zones (شمس‌آباد، عباس‌آباد، چهاردانگه، شادآباد، خاوران، خرمدشت), Alborz/Karaj, Isfahan, Tabriz, Mashhad. *(External map tiles are intentionally omitted in v1 for speed and resilience in Iran.)*
    - **Capacity & Trust (`ظرفیت و اعتبار`):** Available capacity (`ظرفیت آزاد فوری`), Verified machinery (`تأییدشده`), Sample portfolio available.
 3. **Intent-Based Ranking & Match Explanations (`چرا این کارگاه؟`)**
    - Every search result displays a transparent match score and 2–4 concise Persian badges explaining *why* it ranked there (e.g., `✓ فرز ۵ محور فعال`, `✓ قبول تیراژ زیر ۵۰ عدد`, `✓ مستقر در شمس‌آباد`).
+   - **Strict Data Honesty (No Fabrication):** Missing attributes from real crawled workshops are never guessed or invented; they render honestly as **`ثبت نشده`**, while workshops with richer structured data rank higher via `completeness_score`.
 4. **Side-by-Side Workshop Comparison (`مقایسه کارگاه‌ها`)**
-   - Users can pin 2–3 workshops into a comparison drawer comparing machines, supported materials, tolerances, MOQ, typical lead time, and capacity status.
+   - Users can pin 2–3 workshops into a sticky comparison drawer comparing machines, supported materials, tolerances, MOQ, typical lead time, and capacity status.
 5. **Workshop Profile Page (`/workshops/[slug]`)**
-   - Structured **Machine Inventory Table** (machine name, model/brand, key spec, working area, tolerance).
+   - Structured **Machine Inventory Table** (machine name, model/brand, key spec, working area, tolerance — displaying `ثبت نشده` where absent in source data).
    - Capabilities matrix (materials, surface finishes, CAD formats accepted).
-   - Data provenance & freshness indicator (sourced from real public listing + enrichment status).
-   - **Pure Search Handoff (No Heavy Escrow):** Direct **Call (`تماس مستقیم`)**, **WhatsApp with pre-filled inquiry summary (`ارسال پیام واتساپ با خلاصه نیاز`)**, and **Map/Industrial Zone Location**.
+   - Data provenance & freshness indicator (sourced from real public listing, with rule-inferred fields transparently tagged in `/pipeline`).
+   - **Pure Search Handoff (No Heavy Escrow):** Direct **Call (`تماس مستقیم`)**, **WhatsApp with pre-filled inquiry summary (`ارسال پیام واتساپ با خلاصه نیاز`)**, and **Industrial Zone Address**.
 
 ---
 
@@ -100,32 +108,34 @@ Picking the wrong process or contacting mismatched shops leads to:
    - **Why This Route & Rejected Alternatives (`چرا روش‌های دیگر مناسب نیستند؟`):** Explicitly explains why alternatives fail for this batch/spec (e.g., *"دایکست در تیراژ ۵۰ عدد به دلیل هزینه ساخت قالب توجیه اقتصادی ندارد"*).
    - **DFM Checklist & Workshop Questions (`نکات طراحی و سوالات کلیدی از کارگاه`):** Practical guidelines (corner radii, O-ring groove tolerances, wall thickness).
    - **Direct Search Bridge (`جستجوی کارگاه مناسب این مرحله`):** Each pipeline step has a button opening `/search` pre-filtered to that exact method, material, and batch tier.
-3. **Architecture: Scripted+Dynamic Engine with Clean LLM Boundary**
-   - **v1 (Demo-Reliable):** `ScriptedHybridAdvisor` combining high-precision showcase scenarios with a dynamic Persian intent parser (extracting part categories, alloys/plastics, quantity brackets, and surface/sealing requirements) so any prompt yields a coherent, realistic recipe with zero latency or API failure risk.
-   - **v2 (LLM Drop-In):** Behind a clean `AdvisorProvider` interface (`analyzeNeed(input) -> ManufacturingRecipe`), an `LLMAdvisor` (Gemini / OpenAI structured JSON output) can be activated via environment config with automatic fallback to `ScriptedHybridAdvisor`.
+3. **Architecture: 100% Client-Side Scripted+Dynamic Engine with Clean LLM Boundary**
+   - **v1 (Static Export / Cloudflare Pages):** Runs **100% client-side** (`ScriptedHybridAdvisor`) with zero backend API routes, combining high-precision showcase scenarios with a dynamic Persian intent parser (extracting part categories, alloys/plastics, quantity brackets, and surface/sealing requirements). Every prompt yields a coherent, reliable recipe instantly with zero latency or network/API key failure risk.
+   - **Future v2 (LLM Drop-In):** Behind the clean TypeScript `AdvisorProvider` interface (`analyzeNeed(input) -> ManufacturingRecipe`), an `LLMAdvisor` backend route (Gemini / OpenAI structured JSON output) can be added in a later phase with automatic fallback to `ScriptedHybridAdvisor`.
 
 ---
 
 ### Pillar 3: Industrial Mentorship (`منتورینگ و راهنمای صنعتی`)
 **Goal:** Provide human engineering judgment where AI advice is not sufficient.
 
-1. **Mentor Directory (`/mentors`)**
-   - Profiles of experienced mechanical engineers, mold designers, and veteran `استادکارها`.
+1. **Dual Discovery: Unified Search Bar + Dedicated `/mentors` Directory**
+   - Users can reach mentors either directly through the **unified homepage/search bar** (automatically surfaced for `منتور صنعتی` queries and alongside AI Advisor / Workshop results) or by browsing the dedicated **`/mentors`** directory.
    - Filterable by specialty (`طراحی قالب تزریق`, `DFM ماشین‌کاری CNC`, `متالورژی و انتخاب آلیاژ`, `طراحی ورق‌کاری و خم`), years of experience, and consultation format (online / drawing review).
+   - Illustrative mentor profiles in the v1 demo are honestly labeled as sample/demo profiles (`پروفایل نمونه دمو`).
 2. **Contextual Escalation from AI Advisor**
-   - When the AI Advisor detects high-risk specs (tight tolerances, multi-cavity molds, watertight enclosures, or high-capex tooling), it surfaces a contextual **"نیاز به بررسی نقشه توسط منتور دارید؟"** card linking to relevant mentors.
-3. **Consultation Request Flow**
-   - Lightweight Persian modal allowing users to submit their question/part summary (optionally pre-populated from their AI Advisor session) to request a 30-minute review session.
+   - When the AI Advisor detects high-risk specs (tight tolerances, multi-cavity molds, watertight enclosures, or high-capex tooling), it surfaces matched mentors and a **"نیاز به بررسی نقشه توسط منتور دارید؟"** escalation action.
+3. **Pre-Filled Consultation Request Flow**
+   - Lightweight Persian modal allowing users to submit their question/part summary—automatically pre-populated from their AI Advisor recipe or search intent—to generate a ready-to-send consultation brief.
 
 ---
 
 ## 5. UX & Brand Direction
 
-- **Identity:** Official Torob spin-off look and feel—fast, search-first, low-clutter, trustworthy.
-- **Language & Typography:** 100% Persian RTL (`dir="rtl"`), using **Vazirmatn** for crisp Persian legibility and tabular numerals for technical specs.
+- **Identity ("Torob Industrial"):** Crisp white/off-white Torob search-first clarity blended with industrial slate tones, technical spec badges, and `1px` engineering borders—never heavy or cluttered.
+- **Language, Typography & Resilience:** 100% Persian RTL (`dir="rtl"`), using **self-hosted Vazirmatn** (zero external font CDN dependency so pages render immediately in Iran) and tabular numerals for specs.
+- **Deployment Architecture:** Next.js static export (`output: 'export'`) hosted live on **Cloudflare Pages** alongside the public GitHub repository.
 - **Color System:**
   - Primary Brand Accent: **Torob Crimson (`#D73948`)** for primary CTAs, active search highlights, and brand continuity.
-  - Industrial Foundation: **Slate Navy (`#1E293B`)**, **Steel Gray (`#475569`)**, crisp off-white surfaces (`#F8FAFC`), and clean `1px` technical borders (`#E2E8F0`) evoking engineering blueprints without feeling cluttered.
+  - Industrial Foundation: **Slate Navy (`#1E293B`)**, **Steel Gray (`#475569`)**, crisp off-white surfaces (`#F8FAFC`), and `1px` technical borders (`#E2E8F0`).
   - Status & Match Accents: Emerald (`#059669`) for match reasons and free capacity; Amber (`#D97706`) for medium lead-time/cautions.
 
 ---
