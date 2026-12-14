@@ -2,9 +2,12 @@
   "name": "torob-sanaat",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:cf": "next build && node scripts/prepare-cf-output.mjs",
+    "deploy:cf": "npm run build:cf && cf deploy --prebuilt --mode production",
     "start": "next start",
     "lint": "next lint"
   },
@@ -20,6 +23,7 @@
     "@types/node": "^22.15.29",
     "@types/react": "^19.1.6",
     "@types/react-dom": "^19.1.5",
+    "cf": "^0.15.0",
     "tailwindcss": "^4.1.8",
     "typescript": "^5.8.3"
   }
