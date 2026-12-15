@@ -194,6 +194,7 @@ export function ZoneDetailClient({ zone }: { zone: IndustrialZoneMeta }) {
               title={`موقعیت ${zone.nameFa} روی نقشه`}
               src={osmEmbedUrl}
               loading="lazy"
+              sandbox="allow-scripts allow-same-origin"
               className="relative z-10 h-full w-full border-0 bg-transparent"
               referrerPolicy="no-referrer-when-downgrade"
             />
