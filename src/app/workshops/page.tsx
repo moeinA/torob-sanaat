@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { MapPin, X } from "lucide-react";
+import { MapPin, Search, X } from "lucide-react";
 import {
   INDUSTRIAL_ZONES,
   MANUFACTURING_METHODS,
@@ -321,7 +321,7 @@ function WorkshopsContent() {
       {/* Main content area */}
       <div className="min-w-0 flex-1 px-4 py-8 sm:px-6 lg:px-8">
         {/* Header + Result summary */}
-        <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
             {query.trim() ? `نتایج جستجو برای «${query.trim()}»` : "لیست کارگاه‌ها"}
           </h1>
@@ -340,6 +340,31 @@ function WorkshopsContent() {
               <span className="font-bold text-slate-800">{toPersianDigits(totalShown)}</span> کارگاه در{" "}
               <span className="font-bold text-slate-800">{toPersianDigits(grouped.length)}</span> منطقه
             </p>
+          </div>
+        </div>
+
+        {/* Search bar on top of the workshops list */}
+        <div className="mt-4 border-b border-slate-100 pb-5">
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="جستجو در نام کارگاه، دستگاه، متریال یا شهرک صنعتی..."
+              aria-label="جستجو در کارگاه‌ها"
+              className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-10 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#D73948] focus:ring-2 focus:ring-[#D73948]/15 focus:outline-none"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="پاک کردن جستجو"
+                className="absolute top-1/2 left-2.5 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
           </div>
         </div>
 

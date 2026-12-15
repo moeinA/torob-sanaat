@@ -149,6 +149,11 @@ export function Navbar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const isHome = pathname === "/";
+  const hideHeaderSearch =
+    isHome ||
+    pathname === "/answer" ||
+    pathname === "/workshops" ||
+    pathname === "/search";
   const containerWidthClass = "max-w-[1440px]";
 
   return (
@@ -165,14 +170,16 @@ export function Navbar() {
             </Suspense>
           </div>
         ) : (
-          /* Inner pages header: logo + search bar */
+          /* Inner pages header: logo (+ search bar when not hidden) */
           <div className="flex min-w-0 flex-1 items-center gap-4 lg:gap-6">
             <TorobBrandLogo />
-            <div className="hidden min-w-0 flex-1 md:flex">
-              <Suspense fallback={null}>
-                <HeaderSearchForm />
-              </Suspense>
-            </div>
+            {!hideHeaderSearch && (
+              <div className="hidden min-w-0 flex-1 md:flex">
+                <Suspense fallback={null}>
+                  <HeaderSearchForm />
+                </Suspense>
+              </div>
+            )}
           </div>
         )}
 
@@ -209,7 +216,7 @@ export function Navbar() {
 
       {mobileOpen && (
         <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
-          {!isHome && (
+          {!hideHeaderSearch && (
             <div className="mb-3">
               <Suspense fallback={null}>
                 <HeaderSearchForm />

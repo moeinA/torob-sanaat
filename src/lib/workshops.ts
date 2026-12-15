@@ -10,6 +10,11 @@ export interface WorkshopMachine {
 export interface Workshop {
   id: string;
   nameFa: string;
+  ownerNameFa: string;
+  phone: string;
+  mobile: string;
+  hoursFa: string;
+  aboutFa: string;
   zoneId: string;
   addressFa: string;
   methods: MethodId[];
@@ -24,17 +29,21 @@ export interface Workshop {
 }
 
 /**
- * Illustrative demo profiles (Phase 1 UX). Names are fictional; they will be
- * replaced by crawled + normalized real listings (see docs/DATA_AND_SEARCH_SPEC.md).
- * No prices or ratings are included on purpose.
+ * Illustrative demo profiles (Phase 1 UX). Names & contact numbers are fictional;
+ * they will be replaced by crawled + normalized real listings.
  */
 export const DEMO_WORKSHOPS: Workshop[] = [
   // ── شمس‌آباد
   {
     id: "ws-01",
     nameFa: "صنایع دقیق آرین‌تراش",
+    ownerNameFa: "مهندس رضا آرین‌فر",
+    phone: "021-56231480",
+    mobile: "0912-3489120",
+    hoursFa: "شنبه تا چهارشنبه ۸ تا ۱۷ • پنج‌شنبه ۸ تا ۱۳",
+    aboutFa: "تخصص در ماشین‌کاری دقیق قطعات آلومینیومی و استیل برای تجهیزات پزشکی، الکترونیک و نمونه‌های صنعتی با کنترل کیفیت ابعادی.",
     zoneId: "shamsabad",
-    addressFa: "شمس‌آباد، بلوار اصلی، خیابان دوم",
+    addressFa: "شمس‌آباد، بلوار اصلی، خیابان دوم، پلاک ۱۴",
     methods: ["cnc_machining"],
     machines: [
       { nameFa: "فرز CNC ۵ محور", specFa: "کورس ۵۰۰×۴۵۰×۴۰۰ • دقت ۰.۰۱" },
@@ -49,8 +58,13 @@ export const DEMO_WORKSHOPS: Workshop[] = [
   {
     id: "ws-02",
     nameFa: "قالب‌سازی پارس‌مولد",
+    ownerNameFa: "استاد حمیدرضا شاکری",
+    phone: "021-56234912",
+    mobile: "0912-2156430",
+    hoursFa: "شنبه تا پنج‌شنبه ۸ تا ۱۷",
+    aboutFa: "طراحی، ساخت و تست قالب‌های تزریق پلاستیک چندکویتی همراه با خدمات وایرکات دقیق و تولید تیراژ روی دستگاه‌های ۲۵۰ تن.",
     zoneId: "shamsabad",
-    addressFa: "شمس‌آباد، فاز ۲، خیابان صنعت",
+    addressFa: "شمس‌آباد، فاز ۲، خیابان صنعت، پلاک ۲۸",
     methods: ["wire_edm_mold", "injection_molding"],
     machines: [
       { nameFa: "وایرکات", specFa: "ضخامت برش تا ۳۰۰ میل" },
@@ -65,8 +79,13 @@ export const DEMO_WORKSHOPS: Workshop[] = [
   {
     id: "ws-03",
     nameFa: "ورق‌کاری البرز صنعت",
+    ownerNameFa: "سعید محمدی",
+    phone: "021-56237704",
+    mobile: "0912-6042219",
+    hoursFa: "شنبه تا چهارشنبه ۸ تا ۱۶:۳۰",
+    aboutFa: "خمکاری CNC ورق، ساخت تابلو برق، شاسی دستگاه‌ها و محفظه‌های فلزی سفارشی بر اساس نقشه DXF.",
     zoneId: "shamsabad",
-    addressFa: "شمس‌آباد، خیابان ششم",
+    addressFa: "شمس‌آباد، خیابان ششم، کوچه گلستان ۳",
     methods: ["sheet_metal"],
     machines: [{ nameFa: "پرس برک CNC", specFa: "۱۶۰ تن • طول ۳ متر" }],
     materialsFa: ["ورق آهن", "گالوانیزه", "استیل"],
@@ -79,12 +98,15 @@ export const DEMO_WORKSHOPS: Workshop[] = [
   {
     id: "ws-04",
     nameFa: "پلیمر شرق",
+    ownerNameFa: "مهندس مهدی توکلی",
+    phone: "021-36425190",
+    mobile: "0912-4983102",
+    hoursFa: "شنبه تا چهارشنبه ۸ تا ۱۷ • شیفت شب برای تیراژ بالا",
+    aboutFa: "تزریق پلاستیک اجرتی و تولید قطعات پلیمری مهندسی با دستگاه‌های ۱۲۰ تا ۳۰۰ تن برای صنایع خانگی و خودرویی.",
     zoneId: "abbasabad",
-    addressFa: "عباس‌آباد، بلوار چهارم",
+    addressFa: "عباس‌آباد، بلوار چهارم، خیابان ۲۱",
     methods: ["injection_molding"],
-    machines: [
-      { nameFa: "دستگاه تزریق", specFa: "۱۲۰ و ۳۰۰ تن" },
-    ],
+    machines: [{ nameFa: "دستگاه تزریق", specFa: "۱۲۰ و ۳۰۰ تن" }],
     materialsFa: ["ABS", "پلی‌کربنات", "نایلون"],
     minMoq: 1000,
     leadTimeDays: [10, 20],
@@ -94,8 +116,13 @@ export const DEMO_WORKSHOPS: Workshop[] = [
   {
     id: "ws-05",
     nameFa: "رنگ پودری نقش‌آذین",
+    ownerNameFa: "مسعود رحیمی",
+    phone: "021-36428811",
+    mobile: "0912-5119044",
+    hoursFa: "شنبه تا پنج‌شنبه ۸ تا ۱۶",
+    aboutFa: "پوشش رنگ پودری الکترواستاتیک با چربی‌گیری و فسفاته پیش از پخت، مناسب قطعات شاسی، پروفیل و باکس‌های فلزی تا طول ۶ متر.",
     zoneId: "abbasabad",
-    addressFa: "عباس‌آباد، خیابان ۱۴",
+    addressFa: "عباس‌آباد، خیابان ۱۴، سوله ۷",
     methods: ["surface_finishing"],
     machines: [{ nameFa: "خط رنگ پودری الکترواستاتیک", specFa: "کوره ۶ متری" }],
     materialsFa: ["آهن", "آلومینیوم"],
@@ -107,8 +134,13 @@ export const DEMO_WORKSHOPS: Workshop[] = [
   {
     id: "ws-06",
     nameFa: "لیزر برتر شرق",
+    ownerNameFa: "مهندس علیرضا قاسمی",
+    phone: "021-36423045",
+    mobile: "0912-7320918",
+    hoursFa: "شنبه تا پنج‌شنبه ۸ تا ۱۸",
+    aboutFa: "برش لیزر فایبر سریع با دقت بالا و تحویل ۲۴ تا ۷۲ ساعته روی ورق آهن، استیل و آلومینیوم؛ پذیرش سفارش تکی و تیراژ.",
     zoneId: "abbasabad",
-    addressFa: "عباس‌آباد، بلوار اصلی",
+    addressFa: "عباس‌آباد، بلوار اصلی، پلاک ۱۱۲",
     methods: ["laser_cutting"],
     machines: [{ nameFa: "برش لیزر فایبر", specFa: "۶ کیلووات • تا ۲۰ میل آهن" }],
     materialsFa: ["آهن", "استیل", "آلومینیوم"],
@@ -121,8 +153,13 @@ export const DEMO_WORKSHOPS: Workshop[] = [
   {
     id: "ws-07",
     nameFa: "تراشکاری برادران نیک‌کار",
+    ownerNameFa: "استاد جواد نیک‌کار",
+    phone: "021-55254109",
+    mobile: "0912-1948723",
+    hoursFa: "شنبه تا پنج‌شنبه ۸ تا ۱۷",
+    aboutFa: "تراشکاری CNC و سری‌تراشی قطعات شفت، بوش، فلنج و قطعات یدکی ماشین‌آلات صنعتی با دقت ابعادی بالا.",
     zoneId: "chahardangeh",
-    addressFa: "چهاردانگه، خیابان صنایع",
+    addressFa: "چهاردانگه، خیابان صنایع، پلاک ۴۲",
     methods: ["cnc_machining"],
     machines: [{ nameFa: "تراش CNC", specFa: "قطر تا ۴۰۰ میل" }],
     materialsFa: ["فولاد", "برنج"],
@@ -134,8 +171,13 @@ export const DEMO_WORKSHOPS: Workshop[] = [
   {
     id: "ws-08",
     nameFa: "جوش و ساخت سازه پویا",
+    ownerNameFa: "بهروز مرادی",
+    phone: "021-55256320",
+    mobile: "0912-6381450",
+    hoursFa: "شنبه تا چهارشنبه ۸ تا ۱۷",
+    aboutFa: "برش گیوتین، جوشکاری تخصصی آرگون (TIG) و CO2 برای ساخت مخازن، شاسی و استراکچرهای سبک استیل و آهن.",
     zoneId: "chahardangeh",
-    addressFa: "چهاردانگه، کوچه پنجم",
+    addressFa: "چهاردانگه، کوچه پنجم، کارگاه ۹",
     methods: ["sheet_metal"],
     machines: [{ nameFa: "جوش آرگون و CO2" }, { nameFa: "گیوتین", specFa: "تا ۶ میل" }],
     materialsFa: ["آهن", "استیل"],
@@ -148,8 +190,13 @@ export const DEMO_WORKSHOPS: Workshop[] = [
   {
     id: "ws-09",
     nameFa: "برش لیزر فولادگستر",
+    ownerNameFa: "مهندس پیام حیدری",
+    phone: "021-66801274",
+    mobile: "0912-3098841",
+    hoursFa: "شنبه تا پنج‌شنبه ۸ تا ۱۷:۳۰",
+    aboutFa: "برش لیزر پرقدرت ۱۲ کیلووات همراه با خدمات خمکاری پرس برک در قلب بازار آهن شادآباد؛ تامین ورق مستقیم نیز انجام می‌شود.",
     zoneId: "shadabad",
-    addressFa: "شادآباد، بازار آهن، راسته لیزر",
+    addressFa: "شادآباد، بازار آهن، راسته لیزر، پلاک ۱۹",
     methods: ["laser_cutting", "sheet_metal"],
     machines: [
       { nameFa: "برش لیزر فایبر", specFa: "۱۲ کیلووات • تا ۲۵ میل" },
@@ -164,8 +211,13 @@ export const DEMO_WORKSHOPS: Workshop[] = [
   {
     id: "ws-10",
     nameFa: "خمکاری مقاطع آهن‌پیشه",
+    ownerNameFa: "استاد ناصر صفری",
+    phone: "021-66809432",
+    mobile: "0912-4471209",
+    hoursFa: "شنبه تا پنج‌شنبه ۸ تا ۱۶:۳۰",
+    aboutFa: "خمکاری سرد CNC و نورد قوسی انواع لوله استیل، آلومینیوم و پروفیل صنعتی بدون چروک‌افتادگی برای سازه و تجهیزات صنعتی.",
     zoneId: "shadabad",
-    addressFa: "شادآباد، خیابان ۱۷ شهریور",
+    addressFa: "شادآباد، خیابان ۱۷ شهریور، پلاک ۸۳",
     methods: ["tube_bending", "sheet_metal"],
     machines: [{ nameFa: "رول و خم CNC لوله و پروفیل" }],
     materialsFa: ["پروفیل آهن", "لوله استیل", "لوله آلومینیوم"],
@@ -178,8 +230,13 @@ export const DEMO_WORKSHOPS: Workshop[] = [
   {
     id: "ws-11",
     nameFa: "ریخته‌گری دقیق خاوران",
+    ownerNameFa: "مهندس شهرام ملکی",
+    phone: "021-33284015",
+    mobile: "0912-2765310",
+    hoursFa: "شنبه تا چهارشنبه ۷:۳۰ تا ۱۶:۳۰",
+    aboutFa: "تولید قطعات دایکست آلومینیوم و زاماک با دستگاه ۴۰۰ تن، مناسب بدنه‌های صنعتی، هیت‌سینک و قطعات خودرویی در تیراژ متوسط و بالا.",
     zoneId: "khavaran",
-    addressFa: "شهرک صنعتی خاوران، خیابان یاس",
+    addressFa: "شهرک صنعتی خاوران، خیابان یاس، پلاک ۲۲",
     methods: ["casting"],
     machines: [{ nameFa: "دایکست تحت فشار", specFa: "۴۰۰ تن" }],
     materialsFa: ["آلومینیوم", "زاماک"],
@@ -191,8 +248,13 @@ export const DEMO_WORKSHOPS: Workshop[] = [
   {
     id: "ws-12",
     nameFa: "آبکاری و آنودایز مهرگان",
+    ownerNameFa: "فریدون جلالی",
+    phone: "021-33287619",
+    mobile: "0912-5290814",
+    hoursFa: "شنبه تا پنج‌شنبه ۸ تا ۱۶",
+    aboutFa: "آنودایز سخت و رنگی (نقره‌ای، مشکی، قرمز) با ضخامت میکرونی کنترل‌شده و آبکاری کروم سخت برای قطعات ماشین‌کاری‌شده.",
     zoneId: "khavaran",
-    addressFa: "شهرک صنعتی خاوران، بلوار شقایق",
+    addressFa: "شهرک صنعتی خاوران، بلوار شقایق، پلاک ۵",
     methods: ["surface_finishing"],
     machines: [{ nameFa: "خط آنودایز سخت و رنگی" }, { nameFa: "آبکاری کروم" }],
     materialsFa: ["آلومینیوم", "فولاد"],
@@ -205,8 +267,13 @@ export const DEMO_WORKSHOPS: Workshop[] = [
   {
     id: "ws-13",
     nameFa: "نمونه‌سازی سریع کرج‌پرینت",
+    ownerNameFa: "مهندس سارا یوسفی",
+    phone: "026-34712840",
+    mobile: "0912-8641920",
+    hoursFa: "شنبه تا پنج‌شنبه ۹ تا ۱۸",
+    aboutFa: "پرینت سه‌بعدی صنعتی SLA و FDM با رزین‌های مهندسی و فیلامنت‌های مقاوم برای تست نمونه اولیه و تولید کم‌تیراژ.",
     zoneId: "karaj",
-    addressFa: "کرج، کمال‌شهر، بلوار صنعت",
+    addressFa: "کرج، کمال‌شهر، بلوار صنعت، واحد ۴",
     methods: ["3d_printing"],
     machines: [
       { nameFa: "پرینتر SLA صنعتی", specFa: "دقت لایه ۵۰ میکرون" },
@@ -221,8 +288,13 @@ export const DEMO_WORKSHOPS: Workshop[] = [
   {
     id: "ws-14",
     nameFa: "ماشین‌کاری سیمین‌دشت",
+    ownerNameFa: "امیرحسین کاظمی",
+    phone: "026-36671520",
+    mobile: "0912-3614829",
+    hoursFa: "شنبه تا چهارشنبه ۸ تا ۱۷",
+    aboutFa: "فرزکاری CNC ۳ محور با کورس ۱ متر برای قطعات آلومینیومی، فولادی و پلیمری (پلی‌اتیلن و تفلون).",
     zoneId: "karaj",
-    addressFa: "سیمین‌دشت، فاز ۱",
+    addressFa: "سیمین‌دشت، فاز ۱، خیابان چهارم غربی",
     methods: ["cnc_machining"],
     machines: [{ nameFa: "فرز CNC ۳ محور", specFa: "کورس ۱۰۰۰×۵۰۰" }],
     materialsFa: ["آلومینیوم", "پلی‌اتیلن", "فولاد"],
@@ -235,8 +307,13 @@ export const DEMO_WORKSHOPS: Workshop[] = [
   {
     id: "ws-15",
     nameFa: "ریخته‌گری صنعتی سپاهان",
+    ownerNameFa: "مهندس محسن صادقی",
+    phone: "031-35721940",
+    mobile: "0913-1148205",
+    hoursFa: "شنبه تا پنج‌شنبه ۷:۳۰ تا ۱۶",
+    aboutFa: "ریخته‌گری چدن و فولاد آلیاژی با کوره القایی ۲ تن همراه با ماشین‌کاری سنگین و تحویل قطعه نهایی آماده‌به‌کار.",
     zoneId: "isfahan",
-    addressFa: "اصفهان، شهرک صنعتی جی",
+    addressFa: "اصفهان، شهرک صنعتی جی، خیابان ششم",
     methods: ["casting", "cnc_machining"],
     machines: [
       { nameFa: "کوره القایی", specFa: "۲ تن" },
@@ -251,8 +328,13 @@ export const DEMO_WORKSHOPS: Workshop[] = [
   {
     id: "ws-16",
     nameFa: "لیزر و ورق نقش‌جهان",
+    ownerNameFa: "حسین رفیعی",
+    phone: "031-33864210",
+    mobile: "0913-3087412",
+    hoursFa: "شنبه تا پنج‌شنبه ۸ تا ۱۷",
+    aboutFa: "برش لیزر فایبر ورق آهن و استیل برای صنایع غذایی، تابلو و قطعات صنعتی در شهرک امیرکبیر اصفهان.",
     zoneId: "isfahan",
-    addressFa: "اصفهان، شهرک صنعتی امیرکبیر",
+    addressFa: "اصفهان، شهرک صنعتی امیرکبیر، بلوار قائم",
     methods: ["laser_cutting"],
     machines: [{ nameFa: "برش لیزر فایبر", specFa: "۳ کیلووات" }],
     materialsFa: ["آهن", "استیل"],
@@ -265,8 +347,13 @@ export const DEMO_WORKSHOPS: Workshop[] = [
   {
     id: "ws-17",
     nameFa: "قطعه‌سازان آذر",
+    ownerNameFa: "مهندس بابک علیزاده",
+    phone: "041-34328190",
+    mobile: "0914-1164902",
+    hoursFa: "شنبه تا چهارشنبه ۸ تا ۱۷ • پنج‌شنبه ۸ تا ۱۳",
+    aboutFa: "تراشکاری دقیق CNC و اسپارک برای قطعات خودرویی، قالب‌های صنعتی و محورهای دقیق با سابقه همکاری با خودروسازان.",
     zoneId: "tabriz",
-    addressFa: "تبریز، شهرک صنعتی شهید سلیمی",
+    addressFa: "تبریز، شهرک صنعتی شهید سلیمی، ۳۰ متری اول",
     methods: ["cnc_machining", "wire_edm_mold"],
     machines: [
       { nameFa: "تراش CNC", specFa: "قطر تا ۲۵۰ میل" },
