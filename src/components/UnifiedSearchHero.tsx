@@ -152,7 +152,7 @@ function ChatTurnView({
         </div>
       </div>
 
-      {/* Dynamic Staggered Cards (Workshops, Industrial Zones, or Mentors — max 3) */}
+      {/* Dynamic Staggered Cards: Shows BOTH Workshops & Mentors (plus Zones when asked) */}
       <div
         className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           showCardsContainer
@@ -161,157 +161,203 @@ function ChatTurnView({
         }`}
       >
         <div className="overflow-hidden">
-          <div className="pt-1">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-bold text-slate-700 sm:text-sm">
-                {turn.resultKind === "zones"
-                  ? `شهرک‌های صنعتی پیشنهادی (${toPersianDigits(turn.zones.length)})`
-                  : turn.resultKind === "mentors"
-                    ? `منتورهای پیشنهادی (${toPersianDigits(turn.mentors.length)})`
-                    : `کارگاه‌های پیشنهادی (${toPersianDigits(turn.workshops.length)})`}
-              </p>
-              <Link
-                href={turn.seeAllHref}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#D73948] hover:underline"
-              >
-                <span>{turn.seeAllLabelFa}</span>
-                <ArrowLeft className="h-3.5 w-3.5" />
-              </Link>
-            </div>
+          <div className="space-y-6 pt-1">
+            {/* Industrial Zones block (when prompt specifically asks about zones) */}
+            {turn.resultKind === "zones" && turn.zones.length > 0 && (
+              <div>
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-bold text-slate-700 sm:text-sm">
+                    شهرک‌های صنعتی پیشنهادی ({toPersianDigits(turn.zones.length)})
+                  </p>
+                  <Link
+                    href="/workshops"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#D73948] hover:underline"
+                  >
+                    <span>مشاهده همه کارگاه‌ها</span>
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
 
-            {turn.resultKind === "zones" ? (
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                {turn.zones.map((zone, idx) => {
-                  const zoneCount = DEMO_WORKSHOPS.filter(
-                    (ws) => ws.zoneId === zone.id
-                  ).length;
-                  return (
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                  {turn.zones.map((zone, idx) => {
+                    const zoneCount = DEMO_WORKSHOPS.filter(
+                      (ws) => ws.zoneId === zone.id
+                    ).length;
+                    return (
+                      <div
+                        key={zone.id}
+                        style={{ transitionDelay: `${idx * 100}ms` }}
+                        className={`transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          cardsRevealed
+                            ? "translate-y-0 scale-100 opacity-100"
+                            : "translate-y-5 scale-[0.97] opacity-0"
+                        }`}
+                      >
+                        <Link
+                          href={`/zones/${zone.id}`}
+                          className="group flex h-full flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-[#D73948]/50"
+                        >
+                          <div>
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex items-center gap-1.5">
+                                <MapPin className="h-4 w-4 shrink-0 text-[#D73948]" />
+                                <h3 className="text-sm font-bold text-slate-900 group-hover:text-[#D73948]">
+                                  {zone.nameFa}
+                                </h3>
+                              </div>
+                              <span className="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+                                {zone.cityFa}
+                              </span>
+                            </div>
+                            <p className="mt-2 text-xs leading-5 text-slate-600">
+                              {zone.focusFa}
+                            </p>
+                            <p className="mt-2 text-xs leading-5 text-slate-500">
+                              {zone.accessFa}
+                            </p>
+                          </div>
+
+                          <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+                            <span className="font-medium text-slate-600 tnum">
+                              {toPersianDigits(zoneCount)} کارگاه ثبت‌شده
+                            </span>
+                            <span className="inline-flex items-center gap-1 font-bold text-[#D73948]">
+                              <span>نقشه و کارگاه‌ها</span>
+                              <ArrowLeft className="h-3.5 w-3.5" />
+                            </span>
+                          </div>
+                        </Link>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Workshops block (always shown, max 3) */}
+            {turn.workshops.length > 0 && (
+              <div>
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-bold text-slate-700 sm:text-sm">
+                    کارگاه‌های پیشنهادی ({toPersianDigits(turn.workshops.length)})
+                  </p>
+                  <Link
+                    href={
+                      turn.resultKind === "workshops"
+                        ? turn.seeAllHref
+                        : `/workshops?q=${encodeURIComponent(turn.query)}`
+                    }
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#D73948] hover:underline"
+                  >
+                    <span>مشاهده همه کارگاه‌ها</span>
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                  {turn.workshops.map((ws, idx) => (
                     <div
-                      key={zone.id}
-                      style={{ transitionDelay: `${idx * 110}ms` }}
+                      key={ws.id}
+                      style={{ transitionDelay: `${idx * 100}ms` }}
                       className={`transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         cardsRevealed
                           ? "translate-y-0 scale-100 opacity-100"
                           : "translate-y-5 scale-[0.97] opacity-0"
                       }`}
                     >
-                      <Link
-                        href={`/zones/${zone.id}`}
-                        className="group flex h-full flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-[#D73948]/50"
+                      <WorkshopCard ws={ws} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Mentors block (always shown alongside workshops, max 2-3) */}
+            {turn.mentors.length > 0 && (
+              <div>
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-bold text-slate-700 sm:text-sm">
+                    منتورهای پیشنهادی برای مشاوره ({toPersianDigits(Math.min(turn.mentors.length, turn.resultKind === "mentors" ? 3 : 2))})
+                  </p>
+                  <Link
+                    href={`/mentors?q=${encodeURIComponent(turn.query)}`}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#D73948] hover:underline"
+                  >
+                    <span>مشاهده همه منتورها</span>
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+
+                <div
+                  className={`grid grid-cols-1 gap-3.5 sm:grid-cols-2 ${
+                    turn.resultKind === "mentors" ? "lg:grid-cols-3" : "lg:grid-cols-2"
+                  }`}
+                >
+                  {turn.mentors
+                    .slice(0, turn.resultKind === "mentors" ? 3 : 2)
+                    .map((mentor, idx) => (
+                      <div
+                        key={mentor.id}
+                        style={{ transitionDelay: `${(idx + 2) * 100}ms` }}
+                        className={`transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          cardsRevealed
+                            ? "translate-y-0 scale-100 opacity-100"
+                            : "translate-y-5 scale-[0.97] opacity-0"
+                        }`}
                       >
-                        <div>
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="flex items-center gap-1.5">
-                              <MapPin className="h-4 w-4 shrink-0 text-[#D73948]" />
-                              <h3 className="text-sm font-bold text-slate-900 group-hover:text-[#D73948]">
-                                {zone.nameFa}
+                        <div className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-slate-300">
+                          <div className="flex items-center gap-3">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={mentor.avatarUrl}
+                              alt={mentor.nameFa}
+                              className="h-12 w-12 shrink-0 rounded-full border border-slate-100 object-cover"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <h3 className="truncate text-sm font-bold text-slate-900">
+                                {mentor.nameFa}
                               </h3>
+                              <p className="mt-0.5 truncate text-xs text-slate-600">
+                                {mentor.titleFa}
+                              </p>
+                              <p className="mt-0.5 text-xs text-slate-500">
+                                {toPersianDigits(mentor.yearsExperience)} سال سابقه •{" "}
+                                {mentor.cityFa}
+                              </p>
                             </div>
-                            <span className="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
-                              {zone.cityFa}
-                            </span>
                           </div>
-                          <p className="mt-2 text-xs leading-5 text-slate-600">
-                            {zone.focusFa}
-                          </p>
-                          <p className="mt-2 text-xs leading-5 text-slate-500">
-                            {zone.accessFa}
-                          </p>
-                        </div>
 
-                        <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
-                          <span className="font-medium text-slate-600 tnum">
-                            {toPersianDigits(zoneCount)} کارگاه ثبت‌شده
-                          </span>
-                          <span className="inline-flex items-center gap-1 font-bold text-[#D73948]">
-                            <span>نقشه و کارگاه‌ها</span>
-                            <ArrowLeft className="h-3.5 w-3.5" />
-                          </span>
-                        </div>
-                      </Link>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : turn.resultKind === "mentors" ? (
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                {turn.mentors.map((mentor, idx) => (
-                  <div
-                    key={mentor.id}
-                    style={{ transitionDelay: `${idx * 110}ms` }}
-                    className={`transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      cardsRevealed
-                        ? "translate-y-0 scale-100 opacity-100"
-                        : "translate-y-5 scale-[0.97] opacity-0"
-                    }`}
-                  >
-                    <div className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-slate-300">
-                      <div className="flex items-center gap-3">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={mentor.avatarUrl}
-                          alt={mentor.nameFa}
-                          className="h-12 w-12 shrink-0 rounded-full border border-slate-100 object-cover"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <h3 className="truncate text-sm font-bold text-slate-900">
-                            {mentor.nameFa}
-                          </h3>
-                          <p className="mt-0.5 truncate text-xs text-slate-600">
-                            {mentor.titleFa}
-                          </p>
-                          <p className="mt-0.5 text-xs text-slate-500">
-                            {toPersianDigits(mentor.yearsExperience)} سال سابقه • {mentor.cityFa}
-                          </p>
+                          <div className="mt-3 flex flex-wrap gap-1.5">
+                            {mentor.specialties.slice(0, 2).map((sp) => (
+                              <span
+                                key={sp}
+                                className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"
+                              >
+                                {methodTitle(sp)}
+                              </span>
+                            ))}
+                          </div>
+
+                          <div className="mt-auto pt-4">
+                            <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                              <p className="text-xs font-bold text-slate-900 tnum">
+                                {formatToman(mentor.consultationFeeToman)}{" "}
+                                <span className="font-normal text-slate-600">
+                                  تومان / {toPersianDigits(mentor.sessionDurationMin)} دقیقه
+                                </span>
+                              </p>
+                              <Link
+                                href={`/mentors?q=${encodeURIComponent(turn.query)}`}
+                                className="shrink-0 rounded-lg bg-[#D73948] px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#BE2B39]"
+                              >
+                                رزرو مشاوره
+                              </Link>
+                            </div>
+                          </div>
                         </div>
                       </div>
-
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        {mentor.specialties.slice(0, 2).map((sp) => (
-                          <span
-                            key={sp}
-                            className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"
-                          >
-                            {methodTitle(sp)}
-                          </span>
-                        ))}
-                      </div>
-
-                      <div className="mt-auto pt-4">
-                        <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
-                          <p className="text-xs font-bold text-slate-900 tnum">
-                            {formatToman(mentor.consultationFeeToman)}{" "}
-                            <span className="font-normal text-slate-600">
-                              تومان / {toPersianDigits(mentor.sessionDurationMin)} دقیقه
-                            </span>
-                          </p>
-                          <Link
-                            href={`/mentors?q=${encodeURIComponent(turn.query)}`}
-                            className="shrink-0 rounded-lg bg-[#D73948] px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#BE2B39]"
-                          >
-                            رزرو مشاوره
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                {turn.workshops.map((ws, idx) => (
-                  <div
-                    key={ws.id}
-                    style={{ transitionDelay: `${idx * 110}ms` }}
-                    className={`transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      cardsRevealed
-                        ? "translate-y-0 scale-100 opacity-100"
-                        : "translate-y-5 scale-[0.97] opacity-0"
-                    }`}
-                  >
-                    <WorkshopCard ws={ws} />
-                  </div>
-                ))}
+                    ))}
+                </div>
               </div>
             )}
           </div>
