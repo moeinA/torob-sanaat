@@ -36,31 +36,31 @@ This document records the core product and engineering decisions made in designi
 
 ---
 
-## Decision 4: 100% Client-Side `ScriptedHybridAdvisor` & Static Export (Cloudflare Pages) Behind `AdvisorProvider`
+## Decision 4: Cloudflare Workers AI + D1 Top-K Retrieval with Deterministic Fallback
 
-- **Choice:** Ship v1 as a **100% client-side Next.js static export (`output: 'export'`)** deployed on **Cloudflare Pages**, powered by `ScriptedHybridAdvisor` (curated scenarios + dynamic Persian intent parser) behind a clean TypeScript `AdvisorProvider` interface—deferring live LLM API routes to a later phase.
-- **Alternative Considered:** Hard-wiring live OpenAI/Gemini backend API routes from day one.
+- **Choice:** Power `/api/chat` with live **Cloudflare Workers AI** (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`, fallback `@cf/meta/llama-3.1-8b-instruct-fast`) grounded by **Top-K retrieval from Cloudflare D1 (`torob-sanaat-db`)**, while keeping a fast client-side deterministic fallback (`generateAnswerTurn`) for offline/local resilience.
+- **Alternative Considered:** Either a 100% scripted/mocked advisor (no real LLM) OR passing raw ungrounded LLM output directly to users.
 - **Why This Choice:**
-  1. **Zero-failure live demo & Iranian accessibility:** Hosted on Cloudflare Pages with zero backend runtime dependencies, external LLM rate limits, or API-key leakage risks—anyone on Torob's committee can test every flow instantaneously.
-  2. **Grounded taxonomy:** Deterministic rules guarantee that every recommended `method`, `material`, and `batch_tier` maps 100% validly onto real workshops in our search index—zero hallucinated filters or dead links.
-  3. **Production-ready seam:** Because the UI consumes a strict `ManufacturingRecipe` contract from `AdvisorProvider`, adding a live `LLMAdvisor` backend route later requires plugging in one provider implementation without changing UI or schemas.
-- **Tradeoff:** Truly exotic multi-part mechanical assemblies get a structured general-purpose recipe in v1 rather than open-ended conversational back-and-forth—which is precisely where **Mentor Escalation** steps in.
+  1. **Real intelligence without hallucinated supply:** Llama 3.3 handles open-ended Persian manufacturing prompts, follow-up turns, and DFM advice naturally—while every workshop card is strictly hydrated from verified D1 rows (`workshopById.has(id)`), so the model can never invent fake shops or phone numbers.
+  2. **Scales cleanly beyond a handful of shops:** Instead of hardcoding every workshop into the system prompt, the Worker queries `env.DB`, scores and retrieves the top-16 relevant workshops (with strong city/zone boosting), and injects only those candidates into the prompt.
+  3. **Zero external API-key friction & fast edge latency:** Both Workers AI (`env.AI`) and D1 (`env.DB`) run natively on Cloudflare's edge alongside static assets (`env.ASSETS`)—zero third-party API keys to leak and instant graceful fallback if inference fails.
+- **Tradeoff:** Small-city coverage (e.g., 1 workshop in Shiraz) means the UI intentionally shows 1 accurate card rather than padding to 3 with unrelated cities—preserving user trust over visual symmetry.
 
 ---
 
-## Decision 5: Unified Torob Smart Bar Across Workshops, AI Advisor & Mentors
+## Decision 5: Answer-Engine Single-Page Expandable Chat UX vs. Traditional Multi-Page Search
 
-- **Choice:** Unify all three entry paths into **one Torob-style smart bar** on `/` (`همه / هوشمند` | `کارگاه و دستگاه` | `منتور صنعتی`), automatically routing plain-Persian product ideas to AI Recipe + workshops + mentors and direct spec queries to ranked workshops + relevant mentors.
-- **Alternative Considered:** Splitting Workshop Search, AI Advisor, and Mentors into completely isolated pages.
-- **Why This Choice:** Users rarely arrive thinking *"I need an AI advisor"* vs. *"I need a search engine"*—they arrive with a question or part requirement. Torob's signature UX is one clean search box that figures out intent and gets out of the way.
+- **Choice:** Make `/` open with a calm, centered Torob-style prompt box that **smoothly expands in place** into a full-height (`100svh - 4rem`) conversational answer engine with a bottom-docked input, pinned close bar, and staggered **both-workshops-and-mentors** result cards—while keeping `/workshops` as a fast Divar-style faceted directory (with a mobile slide-over filter drawer) and `/mentors` wired to the exact same live AI Worker.
+- **Alternative Considered:** Sending every prompt straight to a static keyword search results page.
+- **Why This Choice:** Manufacturing buyers rarely know the exact machine keyword upfront; an answer-engine UX gives them a concise 3–4 sentence engineering explanation *and* immediately actionable workshop & mentor cards without losing context across page reloads.
 
 ---
 
-## Decision 6: Industrial-Zone Chips & Self-Hosted Fonts Over External Map Tiles & CDNs
+## Decision 6: 15 Verified Real Iranian Industrial Zones + Sandboxed OSM & Local Map Routing + Self-Hosted Font
 
-- **Choice:** Use fast **industrial-zone (`شهرک صنعتی`) filter chips** + a **Side-by-Side Comparison Drawer** (skipping external map tiles in v1) and **self-host the Vazirmatn font** inside the static bundle.
-- **Alternative Considered:** Embedding Leaflet/Mapbox tiles and loading Google Fonts from external CDNs.
-- **Why This Choice:** External map tile servers and font CDNs frequently stall or get throttled in Iran. Self-hosted fonts + industrial-zone pills load instantaneously and match how Iranian engineers actually locate shops (by `شهرک صنعتی`, not street coordinates).
+- **Choice:** Index **15 real Iranian industrial zones** with verified ISIPO hectares, highway access routes, and exact GPS coordinates across Tehran, Alborz, Isfahan, East Azerbaijan, Khorasan Razavi, and Fars—pairing dedicated SSG `/zones/[zoneId]` pages (sandboxed OpenStreetMap embed + 1-click Neshan, Balad, and Google Maps routing) with **self-hosted `PelakFA` typography** and a **20×20 Torob-style pixel-art gear logo**.
+- **Alternative Considered:** Fake/estimated zone data or relying on external Google Fonts / Mapbox CDNs that stall in Iran.
+- **Why This Choice:** Iranian engineers navigate manufacturing supply by `شهرک صنعتی` (شمس‌آباد، عباس‌آباد، شادآباد، اشتهارد، مورچه‌خورت، توس، شیراز، ...). Real verified zone metadata + local Neshan/Balad routing + self-hosted Persian fonts make the product immediately practical in Iran.
 
 ---
 
@@ -99,7 +99,17 @@ This document records the core product and engineering decisions made in designi
 
 ---
 
-## Decision 11: Explicit Non-Goals (What We Intentionally Cut for v1)
+## Decision 11: Strict AI Guardrails & Edge API Security
+
+- **Choice:** Treat the public AI chat endpoint (`/api/chat`) as production-hardened from day one:
+  1. **Off-Topic & Prompt-Injection Guardrails:** Non-manufacturing prompts (e.g., *"میخوام سالاد درست کنم"*) and system-prompt extraction attempts return `resultKind: "off_topic"` with empty card arrays and a polite Persian boundary message.
+  2. **Strict City/Zone Enforcement:** Both D1 Top-K retrieval and server-side post-filtering ensure that asking for a specific city (e.g., Shiraz) never pads results with workshops from other cities.
+  3. **Edge Abuse & Browser Protection:** `Origin` allowlist (`403`), per-IP sliding-window rate limiting (`20 req/min`, `429`), `8 KB` body cap (`413`), generic `502` error messages (zero internal error leakage), `HSTS` + `CSP` + `X-Frame-Options: DENY` headers in `public/_headers`, and sandboxed map `<iframe>`s.
+- **Why This Choice:** Shipping an unprotected LLM endpoint invites quota exhaustion, off-topic embarrassment during live demos, and prompt-injection screenshots. Hardening it at the Worker edge costs ~50 lines of code and makes the demo resilient in public.
+
+---
+
+## Decision 12: Explicit Non-Goals (What We Intentionally Cut for v1)
 
 To ship a focused, deeply usable product rather than a bloated prototype, the following are **explicitly out of scope for v1 / Phase 1**:
 1. **No automated 3D CAD (.STEP / .IGES) instant price quoting:** Accurate CNC/mold pricing in Iran depends heavily on fluctuating raw material spot prices and fixture complexity; fake auto-prices destroy workshop trust.

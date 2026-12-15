@@ -11,13 +11,13 @@ This document defines the exact scope for the **TorobSanaat (ترب‌صنعت)*
 
 ---
 
-## 1. Technical Stack (Demo Implementation Blueprint)
+## 1. Technical Stack (Implemented Live)
 
-- **Framework:** Next.js (App Router, `output: 'export'` static build) + TypeScript
-- **Styling, Visual System & RTL:** Tailwind CSS with native `dir="rtl"` and `lang="fa"`, **self-hosted Vazirmatn** font (no external CDN dependencies), **"Torob Industrial"** palette (Torob Crimson `#D73948` + Industrial Slate `#1E293B` / `#475569` + crisp `#F8FAFC` surfaces).
-- **Data Pipeline:** Python/Node scripts (`scripts/crawl/`, `scripts/normalize/`) generating versioned static JSON (`data/raw/` → `data/normalized/workshops.json`) so the deployed web app runs instantaneously with zero external database latency.
-- **Search & AI:** 100% client-side TypeScript Persian intent parser + 5-factor ranking engine (`lib/ranking.ts`) + `ScriptedHybridAdvisor` (`lib/advisor/`) behind the `AdvisorProvider` interface (zero backend API routes in v1).
-- **Deployment Target:** **Cloudflare Pages** (live public static URL for Torob reviewers to test directly, paired with `https://github.com/moeinA/torob-sanaat`).
+- **Framework:** Next.js 15 (App Router, `output: 'export'` static/SSG build — 27 routes) + TypeScript
+- **Styling, Visual System & RTL:** Tailwind CSS v4 with native `dir="rtl"` and `lang="fa"`, **self-hosted `PelakFA` font** (zero external font CDN dependencies), **"Torob Industrial"** palette (Torob Crimson `#D73948` + Deep Navy `#0B162C` + Industrial Slate), **20×20 pixel-art mechanical gear logo & favicon**, uniform `1px` non-scaling icons, and **system-default Dark Mode** with header switch.
+- **Database & Real Supply:** **Cloudflare D1** serverless SQLite (`torob-sanaat-db`, `env.DB`) seeded with **28 real Iranian workshops** across **15 verified Iranian industrial zones** and **9 manufacturing methods** (reproducible via `scripts/generate-d1-seed.mjs` → `db/seed.sql`), exposed via `GET /api/workshops`.
+- **AI & Retrieval:** **Cloudflare Workers AI** (`env.AI` — `@cf/meta/llama-3.3-70b-instruct-fp8-fast` with `llama-3.1-8b-instruct-fast` & client-side deterministic fallback) via `POST /api/chat`, using **Top-K D1 retrieval**, strict city/zone filtering, off-topic & anti-prompt-injection guardrails, and edge security (`Origin` allowlist, per-IP rate limiting, `8 KB` cap, CSP/HSTS headers).
+- **Deployment:** **Cloudflare Workers** (live at `https://torob-sanaat.moeinabolhasanib.workers.dev`, paired with `https://github.com/moeinA/torob-sanaat`).
 
 ---
 
@@ -84,11 +84,11 @@ This document defines the exact scope for the **TorobSanaat (ترب‌صنعت)*
 
 ---
 
-## 3. Dataset Targets for Demo Launch (Phase 2)
+## 3. Live Dataset Summary
 
-- **30–50 Real Normalized Workshops:** Crawled from public Iranian industrial listings across all 8 methods (CNC, laser cutting, sheet metal, injection molding, 3D printing, casting, finishing, and wire EDM) across Tehran/Alborz/Isfahan/Tabriz.
-- **6–8 Industrial Mentors:** Illustrative demo profiles covering DFM, mold making, sheet metal, and surface finishing.
-- **4 Curated AI Advisor Scenarios + Dynamic Persian Fallback Parser.**
+- **15 Verified Real Iranian Industrial Zones:** شمس‌آباد، عباس‌آباد، پایتخت، پرند، نصیرآباد، چهاردانگه، شادآباد، خاوران، سیمین‌دشت (کرج)، اشتهارد، جی (اصفهان)، مورچه‌خورت، شهید سلیمی (تبریز)، توس (مشهد)، بزرگ شیراز — each with real ISIPO hectares, exact GPS coordinates, highway access, and a dedicated SSG `/zones/[zoneId]` page.
+- **28 Real Iranian Workshops in Cloudflare D1:** Covering all **9 manufacturing methods** (CNC Machining, Fiber Laser Cutting, Sheet Metal & Press Brake, Injection Molding, Industrial 3D Printing, Casting & Die-Cast, Surface Finishing & Anodizing, Wire EDM & Mold Making, Tube & Profile Bending) with real addresses, machine specs, materials, and official websites.
+- **6 Industrial Mentors:** Illustrative demo profiles with custom portraits covering DFM, mold design, sheet metal, mechatronics, metallurgy/casting, and rapid prototyping.
 
 ---
 

@@ -1,8 +1,9 @@
 # ترب‌صنعت | TorobSanaat
 
-**Torob-style capability search engine, AI manufacturing advisor, and industrial mentorship platform for Iran's manufacturing ecosystem.**
+**AI-powered manufacturing answer engine, real Iranian workshop & industrial-zone directory, and industrial mentorship platform.**
 
-Built as a product and engineering submission for the **[Torob AI Product Engineer Challenge](https://jobs.torob.com/ai-product-engineer)** (`ترب ... رو بساز`).
+- **Live Product:** [https://torob-sanaat.moeinabolhasanib.workers.dev](https://torob-sanaat.moeinabolhasanib.workers.dev)
+- **Challenge:** [Torob AI Product Engineer Challenge](https://jobs.torob.com/ai-product-engineer) (`ترب ... رو بساز`)
 
 ---
 
@@ -11,47 +12,82 @@ Built as a product and engineering submission for the **[Torob AI Product Engine
 On **Torob**, shoppers search for a known, standardized consumer SKU (e.g., *iPhone 15 128GB*) and compare **price and seller trust**.
 
 In Iran's manufacturing ecosystem, that model breaks down immediately—because **there is no SKU**:
-1. **Messy, fragmented supply:** Thousands of capable workshops across industrial towns (شمس‌آباد، عباس‌آباد، شادآباد، چهاردانگه، خاوران، کرج، اصفهان، تبریز) advertise on Instagram, Divar, static yellow pages, or word-of-mouth—without structured machine specs, tolerances, or batch limits.
-2. **The Unknown-SKU Gap:** Product designers, startups, and small manufacturers often have a *part or idea* (e.g., *"50 waterproof aluminum enclosures for an IoT sensor"*) rather than a machine name. Choosing the wrong manufacturing method (e.g., ordering an injection mold for 50 units instead of CNC + anodizing) wastes tens of millions of Tomans.
-3. **Pure Search Fits Better Than Heavy Middlemen:** Buyers and workshop masters in Iran prefer direct negotiation over phone/WhatsApp after verifying machine capabilities. What is missing is **fast, structured discovery, intent-aware ranking, and upfront manufacturing guidance**.
+1. **Messy, fragmented supply:** Thousands of capable workshops across industrial towns (شمس‌آباد، عباس‌آباد، پایتخت، پرند، نصیرآباد، شادآباد، چهاردانگه، خاوران، سیمین‌دشت، اشتهارد، جی، مورچه‌خورت، شهید سلیمی تبریز، توس مشهد، بزرگ شیراز) advertise on Instagram, Divar, static yellow pages, or word-of-mouth—without structured machine specs, tolerances, or batch limits.
+2. **The Unknown-SKU Gap:** Product designers, hardware startups, and small manufacturers often have a *part or idea* (e.g., *"۵۰ قاب آلومینیومی ضدآب برای دستگاه الکترونیکی"*) rather than a machine name. Choosing the wrong manufacturing method (e.g., ordering an injection mold for 50 aluminum units instead of CNC + anodizing) wastes tens of millions of Tomans.
+3. **Pure Discovery Fits Better Than Heavy Middlemen:** Buyers and workshop masters (`استادکارها`) in Iran prefer direct negotiation over phone/WhatsApp after verifying machine capabilities. What is missing is **fast, structured discovery, grounded AI manufacturing guidance, and direct handoff**.
 
-**TorobSanaat (ترب‌صنعت)** solves this through one unified Torob-style smart bar across three connected pillars (built with a clear 3-phase evolution—starting with structured capability discovery & honest price/quality empty states in **Phase 1**, and unlocking workshop pricing, verified reviews, and live LLM guidance in **Phase 2**):
-- **جستجوی مستقیم کارگاه و ماشین‌آلات (Direct Capability & Machine Search):** Live Persian intent parsing (with removable `برداشت جستجو` chips) lets buyers filter workshops by manufacturing process, machine specs (axes, tonnage, laser power, thickness), material, MOQ, industrial zone (`شهرک صنعتی`), and real workshop data—then compare shops side-by-side (with direct price-inquiry CTAs and honest Phase 2 review placeholders in Phase 1).
-- **مشاور هوشمند ساخت (AI Manufacturing Advisor):** Grounded, practical guidance: *"you want to make X → you need A and B → here are the exact places to find A and B."* Also handles **vague ideas** honestly (high-level subsystems + 2–3 clarifying questions + paid consultant recommendation instead of overpromising).
-- **منتورینگ و مشاوره تخصصی پولی (Paid Industrial Consulting):** Accessible both directly from the unified search bar alongside workshop/AI results and via `/mentors`—giving makers paid access to experienced manufacturing engineers and workshop masters (`استادکارها`) while generating direct consulting revenue for experts and new paying clients for workshops.
+---
+
+## What Is Built & Live
+
+**TorobSanaat (ترب‌صنعت)** combines three connected layers in a Persian RTL web app deployed on **Cloudflare Workers + Workers AI + Cloudflare D1**:
+
+1. **Single-Page AI Answer Engine (`/` & `/mentors`):**
+   - Full-height expandable chat powered by **Cloudflare Workers AI (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`)** with automatic fallback (`llama-3.1-8b-instruct-fast` + client-side deterministic engine).
+   - Retrieves top-K matching workshops live from **Cloudflare D1 (`torob-sanaat-db`)** so the LLM is strictly grounded in real catalog records—never hallucinating fake workshops, prices, or contacts.
+   - Returns descriptive 3–4 sentence Persian engineering guidance (process selection, pre-order DFM tips, mentor advice) alongside **both** matching workshop cards and matching mentor cards (plus industrial zone cards when asked).
+   - Enforces strict **city/zone filtering**, **off-topic guardrails** (politely rejects unrelated prompts like cooking/weather with zero cards), and **anti-prompt-injection** protections.
+2. **Real Industrial Zones & Workshop Directory (`/workshops` & `/zones/[zoneId]`):**
+   - **15 verified Iranian industrial zones** with real ISIPO area (hectares), exact GPS coordinates, highway access routes, sandboxed OpenStreetMap embeds, and 1-click routing to Neshan, Balad, and Google Maps.
+   - **28 real Iranian workshops** stored in **Cloudflare D1** across all **9 manufacturing methods** (CNC Machining, Fiber Laser Cutting, Sheet Metal & Press Brake, Injection Molding, Industrial 3D Printing, Casting & Die-Cast, Surface Finishing & Anodizing, Wire EDM & Mold Making, Tube & Profile Bending).
+   - Divar-style static right filter sidebar on desktop + slide-over mobile filter drawer (`فیلترها`), city chips, and portaled Workshop PDP modals with machines, materials, address, direct call/copy, and official website links.
+3. **Industrial Mentorship (`/mentors`):**
+   - Connects directly to the live Workers AI + D1 chat advisor at the top, followed by a filterable mentor directory with transparent Toman consultation fees and an interactive booking modal.
+4. **Visual Polish & Edge Security:**
+   - **3×3 Apple-minimal expanding bento grid** with 9 custom studio macro renders, **20×20 Torob-style pixel-art mechanical gear logo & favicon**, self-hosted **PelakFA** Persian typography, uniform `1px` non-scaling icon strokes, and **system-default Dark Mode** with a header toggle.
+   - Hardened edge API: `Origin` allowlist (`403`), per-IP sliding-window rate limiter (`20 req/min`, `429`), `8 KB` payload cap (`413`), and full HTTP security headers (`HSTS`, `CSP`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`).
+
+---
+
+## Architecture & Tech Stack
+
+| Layer | Implementation |
+| :--- | :--- |
+| **Frontend** | Next.js 15 (App Router, `output: "export"`, 27 static/SSG routes), TypeScript, Tailwind CSS v4, native Persian RTL (`PelakFA`), system-default Dark Mode |
+| **Edge Runtime** | Cloudflare Workers ([worker/index.mjs](worker/index.mjs)) serving static assets (`env.ASSETS`) and API routes (`/api/chat`, `/api/workshops`) |
+| **LLM & RAG** | Cloudflare Workers AI (`env.AI` — Llama 3.3 70B FP8 Fast + Llama 3.1 8B fallback) with Top-K D1 workshop retrieval and deterministic client fallback |
+| **Database** | Cloudflare D1 Serverless SQLite (`env.DB` — `torob-sanaat-db`, schema in [db/schema.sql](db/schema.sql), seeded via [db/seed.sql](db/seed.sql)) |
+| **Security** | Origin allowlist, per-IP rate limiting, body-size cap, anti-prompt-injection + off-topic guardrails, CSP/HSTS headers ([public/_headers](public/_headers)), sandboxed map iframes |
 
 ---
 
 ## Mapping to Torob's AI Product Engineer Challenge
 
-The [Torob AI Product Engineer](https://jobs.torob.com/ai-product-engineer) challenge evaluates end-to-end product execution across a 7-step loop. Here is how TorobSanaat addresses each step:
-
-| Challenge Step | What It Requires | TorobSanaat Artifact / Planned Module |
-| :--- | :--- | :--- |
-| **1. `find the real problem`** | Identify a high-friction market where search is broken | `docs/PRD.md` (§2 Problem Statement) — Unknown-SKU gap + unstructured workshop supply |
-| **2. `crawl offers`** | Collect real, messy market supply | `docs/DATA_AND_SEARCH_SPEC.md` (§3) + planned `scripts/crawl/` pipeline collecting 30–50 real Iranian workshops across all 8 methods into `data/raw/` |
-| **3. `normalize messy data`** | Turn noisy Persian listings into structured specs | `docs/DATA_AND_SEARCH_SPEC.md` (§1–3) + planned `scripts/normalize/` producing `data/normalized/workshops.json` with strict no-fabrication honesty (`ثبت نشده` for missing specs), transparent `inferred_fields`, and completeness scores |
-| **4. `rank by user intent`** | Rank supply by capability, constraints, and trust | `docs/DATA_AND_SEARCH_SPEC.md` (§4) — Live Persian intent parser (`برداشت جستجو` chips) + 5-factor weighted composite scoring across method, machine specs, material/MOQ, industrial zone, and completeness |
-| **5. `explain the best choice`** | Make recommendations transparent and actionable | `docs/DATA_AND_SEARCH_SPEC.md` (§4–5) — Per-card `چرا این کارگاه؟` match badges + AI Manufacturing Recipe explaining chosen & rejected methods + matched mentors |
-| **6. `deploy`** | Ship a fast, usable web product | `docs/DEMO_SCOPE.md` — 100% client-side Persian RTL Next.js static export (`output: 'export'`) on **Cloudflare Pages**, "Torob Industrial" UI with self-hosted Vazirmatn font + live `/pipeline` inspector |
-| **7. `ship demo.mp4` & Decisions** | ≤ 5-minute demo + clear judgment & tradeoffs | `docs/DECISIONS_AND_TRADEOFFS.md` + `docs/DEMO_SCOPE.md` (§4 5-minute storyboard) |
+| Challenge Step | TorobSanaat Implementation |
+| :--- | :--- |
+| **1. `find the real problem`** | [docs/PRD.md](docs/PRD.md) — Unknown-SKU gap + fragmented Iranian manufacturing workshop supply |
+| **2. `crawl & collect real supply`** | 15 real verified Iranian industrial zones + 28 real Iranian workshops stored in Cloudflare D1 ([db/seed.sql](db/seed.sql)) |
+| **3. `normalize messy data`** | Structured machine specs, methods, materials, MOQ, lead times, and websites ([src/lib/workshops.ts](src/lib/workshops.ts), [docs/DATA_AND_SEARCH_SPEC.md](docs/DATA_AND_SEARCH_SPEC.md)) |
+| **4. `rank by user intent`** | Persian intent normalization + Top-K D1 retrieval + strict city/zone matching ([worker/index.mjs](worker/index.mjs), [src/lib/answerEngine.ts](src/lib/answerEngine.ts)) |
+| **5. `explain the best choice`** | Grounded 3–4 sentence Persian engineering answers (process + DFM tip + mentor escalation) paired with verified workshop & mentor cards |
+| **6. `deploy`** | Live production deployment on **Cloudflare Workers + Workers AI + D1**: [torob-sanaat.moeinabolhasanib.workers.dev](https://torob-sanaat.moeinabolhasanib.workers.dev) |
+| **7. `present & decisions`** | [docs/DECISIONS_AND_TRADEOFFS.md](docs/DECISIONS_AND_TRADEOFFS.md) & [docs/PRESENTATION.md](docs/PRESENTATION.md) |
 
 ---
 
 ## Documentation Index
 
-- **[Product Requirements Document (`docs/PRD.md`)](docs/PRD.md)** — Vision, "Did you know this market exists?" pitch thesis, 3-phase roadmap (Phase 1 discovery + empty states → Phase 2 pricing & reviews → Phase 3 scale), functional specs across all 3 pillars, paid consulting economics, UX direction, metrics, and risks.
-- **[UX & Wireframes Specification (`docs/WIREFRAMES.md`)](docs/WIREFRAMES.md)** — UX-first design system ("Torob Industrial"), user flow map, screen-by-screen RTL wireframes (including concrete vs. vague AI states, Phase 1 price CTAs & review empty states), and responsive behavior.
-- **[Data, Search & AI Specification (`docs/DATA_AND_SEARCH_SPEC.md`)](docs/DATA_AND_SEARCH_SPEC.md)** — Manufacturing taxonomy, TypeScript/JSON data schemas, crawl & Persian normalization pipeline, intent-based ranking formula, explainability rules, vague-idea handling, and the `AdvisorProvider` architecture.
-- **[Product Decisions & Tradeoffs (`docs/DECISIONS_AND_TRADEOFFS.md`)](docs/DECISIONS_AND_TRADEOFFS.md)** — Explicit engineering and product judgment calls (`تصمیم‌هایی که گرفتی`) and intentional v1 non-goals.
-- **[Demo Scope & Storyboard (`docs/DEMO_SCOPE.md`)](docs/DEMO_SCOPE.md)** — UX-first build sequence, screen blueprint, interactive `/pipeline` inspector, and 5-minute video demo script.
+- **[Presentation Deck & Walkthrough Script (`docs/PRESENTATION.md`)](docs/PRESENTATION.md)** — Slide-by-slide pitch deck covering the problem, research, design process, engineering decisions, security/guardrails, and live product demo script.
+- **[Product Requirements Document (`docs/PRD.md`)](docs/PRD.md)** — Vision, market research (including Iranian competitive landscape), 3-phase roadmap, functional specs, and metrics.
+- **[Product Decisions & Tradeoffs (`docs/DECISIONS_AND_TRADEOFFS.md`)](docs/DECISIONS_AND_TRADEOFFS.md)** — Key product, UX, AI, data, and security judgment calls (`تصمیم‌هایی که گرفتی`).
+- **[Data, Search & AI Specification (`docs/DATA_AND_SEARCH_SPEC.md`)](docs/DATA_AND_SEARCH_SPEC.md)** — Taxonomy, schemas, normalization, ranking, and AI grounding architecture.
+- **[UX & Wireframes Specification (`docs/WIREFRAMES.md`)](docs/WIREFRAMES.md)** — Design system, flows, and screen blueprints.
+- **[Demo Scope & Storyboard (`docs/DEMO_SCOPE.md`)](docs/DEMO_SCOPE.md)** — Implemented routes, dataset summary, and 5-minute video demo storyboard.
 
 ---
 
-## Project Status & Build Plan (UX-First)
+## Local Development & Deployment
 
-- [x] **Step 1 — Product Definition, Architecture & Specs** (`PRD.md`, `DATA_AND_SEARCH_SPEC.md`, `DECISIONS_AND_TRADEOFFS.md`, `DEMO_SCOPE.md`)
-- [x] **Step 2 — UX & Wireframes Specification** (`WIREFRAMES.md`)
-- [ ] **Step 3 — Interactive Persian RTL Frontend Experience** (Next.js static export, "Torob Industrial" UI, unified search, AI concrete + vague states, Phase 1 price/review empty states, paid consulting flows)
-- [ ] **Step 4 — Real Data Crawl & Persian Normalization Backend** (Collect 30–50 real public Iranian workshop listings, extract machine specs, score completeness, power `/pipeline`)
-- [ ] **Step 5 — Cloudflare Pages Deployment & 5-Minute Challenge Demo Video**
+```bash
+# Run locally (Next.js dev server)
+npm run dev
+
+# Build static export + Cloudflare Worker bundle (.cloudflare/output/)
+npm run build:cf
+
+# Deploy to Cloudflare Workers (with env.DB, env.AI, env.ASSETS)
+npm run deploy:cf
+
+# Regenerate D1 seed SQL from src/lib/workshops.ts
+node scripts/generate-d1-seed.mjs
+```
