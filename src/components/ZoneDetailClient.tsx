@@ -122,7 +122,12 @@ export function ZoneDetailClient({ zone }: { zone: IndustrialZoneMeta }) {
                 <MapPin className="h-3.5 w-3.5" />
                 {zone.cityFa}
               </span>
-              <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700">
+              {zone.areaHectares && (
+                <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 tnum">
+                  مساحت حدود {toPersianDigits(zone.areaHectares.toLocaleString("en-US"))} هکتار
+                </span>
+              )}
+              <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 tnum">
                 {toPersianDigits(zoneWorkshops.length)} کارگاه ثبت‌شده
               </span>
             </div>
@@ -291,7 +296,19 @@ export function ZoneDetailClient({ zone }: { zone: IndustrialZoneMeta }) {
         </div>
 
         {/* Workshops Grid */}
-        {filteredWorkshops.length === 0 ? (
+        {zoneWorkshops.length === 0 ? (
+          <div className="mt-5 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center">
+            <p className="text-sm font-semibold text-slate-700">
+              هنوز کارگاهی برای {zone.nameFa} در دایرکتوری ثبت نشده است.
+            </p>
+            <Link
+              href="/workshops"
+              className="mt-3 inline-block text-xs font-semibold text-[#D73948] hover:underline"
+            >
+              مشاهده همه کارگاه‌های ثبت‌شده ←
+            </Link>
+          </div>
+        ) : filteredWorkshops.length === 0 ? (
           <div className="mt-5 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center">
             <p className="text-sm font-semibold text-slate-700">
               کارگاهی با این مشخصات در {zone.nameFa} پیدا نشد.
