@@ -12,6 +12,11 @@ export default defineConfig({
     env: {
       AI: { type: "ai" },
       ASSETS: { type: "assets" },
+      DB: {
+        type: "d1",
+        id: "9d080991-28c6-449b-a22d-63146d381a05",
+        name: "torob-sanaat-db",
+      },
     },
   },
 });

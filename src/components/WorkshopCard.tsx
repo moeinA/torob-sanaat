@@ -9,6 +9,7 @@ import {
   Clock,
   Cog,
   Copy,
+  ExternalLink,
   MapPin,
   Phone,
   User,
@@ -23,6 +24,7 @@ import type { CapacityStatus, Workshop } from "@/lib/workshops";
 
 const CAPACITY_META: Record<CapacityStatus, { labelFa: string; dotClass: string }> = {
   immediate: { labelFa: "ظرفیت آزاد", dotClass: "bg-emerald-600" },
+  open: { labelFa: "ظرفیت آزاد", dotClass: "bg-emerald-600" },
   normal: { labelFa: "ظرفیت عادی", dotClass: "bg-slate-500" },
   busy: { labelFa: "سرشلوغ", dotClass: "bg-amber-600" },
 };
@@ -302,7 +304,9 @@ export function WorkshopCard({ ws }: { ws: Workshop }) {
                   <Clock className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
                   <div>
                     <p className="font-bold text-slate-900">ساعات پاسخ‌گویی</p>
-                    <p className="mt-0.5 leading-5 text-slate-600">{ws.hoursFa}</p>
+                    <p className="mt-0.5 leading-5 text-slate-600">
+                      {ws.hoursFa ?? "شنبه تا چهارشنبه ۸:۳۰ تا ۱۷:۳۰ • پنجشنبه تا ۱۳:۳۰"}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -345,30 +349,48 @@ export function WorkshopCard({ ws }: { ws: Workshop }) {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-slate-600">موبایل / واتساپ</span>
-                    <div className="flex items-center gap-1.5">
-                      <a
-                        href={`tel:${ws.mobile.replace(/-/g, "")}`}
-                        dir="ltr"
-                        className="font-bold text-slate-900 hover:text-[#D73948] tnum"
-                      >
-                        {toPersianDigits(ws.mobile)}
-                      </a>
-                      <button
-                        type="button"
-                        onClick={() => copyNumber("mobile", ws.mobile)}
-                        aria-label="کپی شماره موبایل"
-                        className="rounded-md border border-slate-200 p-1 text-slate-500 hover:bg-slate-50 hover:text-slate-800"
-                      >
-                        {copiedKey === "mobile" ? (
-                          <Check className="h-3.5 w-3.5 text-emerald-600" />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5" />
-                        )}
-                      </button>
+                  {ws.mobile && (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-600">موبایل / واتساپ</span>
+                      <div className="flex items-center gap-1.5">
+                        <a
+                          href={`tel:${ws.mobile.replace(/-/g, "")}`}
+                          dir="ltr"
+                          className="font-bold text-slate-900 hover:text-[#D73948] tnum"
+                        >
+                          {toPersianDigits(ws.mobile)}
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => copyNumber("mobile", ws.mobile!)}
+                          aria-label="کپی شماره موبایل"
+                          className="rounded-md border border-slate-200 p-1 text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+                        >
+                          {copiedKey === "mobile" ? (
+                            <Check className="h-3.5 w-3.5 text-emerald-600" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                      </div>
                     </div>
-                  </div>
+                  )}
+
+                  {ws.websiteUrl && (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-slate-600">وب‌سایت رسمی</span>
+                      <a
+                        href={ws.websiteUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        dir="ltr"
+                        className="inline-flex items-center gap-1 font-semibold text-[#D73948] hover:underline"
+                      >
+                        <span>{ws.websiteUrl.replace(/^https?:\/\//, "")}</span>
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -376,7 +398,7 @@ export function WorkshopCard({ ws }: { ws: Workshop }) {
             {/* Modal Footer */}
             <div className="flex items-center gap-2 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5">
               <a
-                href={`tel:${ws.mobile.replace(/-/g, "")}`}
+                href={`tel:${(ws.mobile ?? ws.phone).replace(/-/g, "")}`}
                 className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-[#D73948] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#BE2B39]"
               >
                 <Phone className="h-4 w-4" />

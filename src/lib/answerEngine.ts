@@ -346,6 +346,7 @@ interface WorkerChatApiResponse {
   methodIds?: string[];
   zoneIds?: string[];
   workshopIds?: string[];
+  workshops?: Workshop[];
   mentorIds?: string[];
 }
 
@@ -397,10 +398,16 @@ export async function fetchLlmAnswerTurn(
       MANUFACTURING_METHODS.some((m) => m.id === id)
     );
 
-    // Hydrate strictly from our verified local catalog so the LLM can never hallucinate cards
-    const llmWorkshops = (data.workshopIds ?? [])
-      .map((id) => DEMO_WORKSHOPS.find((w) => w.id === id))
-      .filter((w): w is Workshop => Boolean(w));
+    // Prefer live hydrated D1 workshops returned by the Worker; fall back to local catalog hydration
+    const d1Workshops = Array.isArray(data.workshops)
+      ? data.workshops.filter((w): w is Workshop => Boolean(w && w.id && w.nameFa))
+      : [];
+    const llmWorkshops =
+      d1Workshops.length > 0
+        ? d1Workshops
+        : (data.workshopIds ?? [])
+            .map((id) => DEMO_WORKSHOPS.find((w) => w.id === id))
+            .filter((w): w is Workshop => Boolean(w));
     const workshops =
       llmWorkshops.length > 0
         ? [

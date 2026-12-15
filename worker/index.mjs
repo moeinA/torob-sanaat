@@ -1,6 +1,6 @@
-// Cloudflare Worker for TorobSanaat (/api/chat powered by Cloudflare Workers AI)
+// Cloudflare Worker for TorobSanaat (/api/chat powered by Workers AI + D1, /api/workshops powered by D1)
 
-const SYSTEM_PROMPT = `تو دستیار هوشمند «ترب‌صنعت» (موتور پاسخ و جستجوی کارگاه‌ها، ماشین‌آلات و منتورهای صنعتی ایران) هستی.
+const SYSTEM_PROMPT_BASE = `تو دستیار هوشمند «ترب‌صنعت» (موتور پاسخ و جستجوی کارگاه‌ها، ماشین‌آلات و منتورهای صنعتی ایران) هستی.
 وظیفه تو این است که بر اساس سوال کاربر (و پیام‌های قبلی گفتگو)، یک پاسخ بسیار کوتاه، دقیق، مهندسی و صادقانه به فارسی بنویسی و مشخص کنی بهترین کارت‌های پیشنهادی کدام‌اند: کارگاه‌ها (workshops)، شهرک‌های صنعتی (zones) یا منتورهای انسانی (mentors).
 
 قوانین مهم:
@@ -31,35 +31,16 @@ const SYSTEM_PROMPT = `تو دستیار هوشمند «ترب‌صنعت» (م�
 - paytakht: شهرک صنعتی پایتخت (تهران شرق/ایوانکی، ۶۶۹ هکتار — قطعات فلزی و پلیمری، ماشین‌سازی، سازه‌های فلزی)
 - parand: شهرک صنعتی پرند (تهران جنوب‌غرب، آزادراه تهران–ساوه، ۳۵۸ هکتار — الکترونیک، CNC، پلاستیک)
 - nasirabad: شهرک صنعتی نصیرآباد (تهران جنوب‌غرب، رباط‌کریم، ۲۶۰ هکتار — قطعات فلزی، قالب‌سازی، تزریق پلاستیک)
-- chahardangeh: شهرک صنعتی چهاردانگه (تهران جنوب‌غرب، ۲۴۰ هکتار — تراشکاری، جوشکاری، قطعات ماشین‌آلات)
+- chahardangeh: شهرک صنعتی چهاردانگه (تهران جنوب‌غرب، ۲۴۰ هکتار — تراشکاری، آنودایز، پرینت سه‌بعدی)
 - shadabad: شادآباد و بازار آهن (تهران غرب، بزرگراه فتح — برش لیزر ورق، خمکاری و خم لوله/پروفیل)
-- khavaran: شهرک صنعتی خاوران (تهران جنوب‌شرق، ۲۵۰ هکتار — ریخته‌گری دایکست، آبکاری و آنودایز)
-- karaj: شهرک صنعتی سیمین‌دشت (البرز/کرج، ۹۵ هکتار — CNC، پرینت سه‌بعدی، قطعات پلیمری)
-- eshtehard: شهرک صنعتی اشتهارد (استان البرز، ۱۶۵۰ هکتار — صنایع فلزی، تزریق پلاستیک، ریخته‌گری، تیراژ بالا)
-- isfahan: شهرک صنعتی جی (اصفهان، کیلومتر ۳ جاده نائین، ۳۱۰ هکتار — ریخته‌گری صنعتی، CNC سنگین، لیزر)
-- morchekhort: شهرک صنعتی مورچه‌خورت (اصفهان/شاهین‌شهر، ۵۳۵ هکتار — فلزکاری سنگین، ماشین‌سازی، ریخته‌گری)
-- tabriz: شهرک صنعتی شهید سلیمی (تبریز، کیلومتر ۳۵ آذرشهر، ۱۱۰۰ هکتار — تراش CNC، اسپارک، قطعات خودرو)
-- tous: شهرک صنعتی توس (مشهد، بزرگراه آسیایی، ۴۳۰ هکتار — ماشین‌سازی، قطعات فلزی و پلیمری، ورق‌کاری)
-- shiraz: شهرک صنعتی بزرگ شیراز (فارس/شیراز، ۱۴۰۰ هکتار — صنایع فلزی، ماشین‌کاری، تزریق پلاستیک، الکترونیک)
-
-لیست کارگاه‌ها (workshopIds):
-- ws-01: صنایع دقیق آرین‌تراش | shamsabad | cnc_machining | فرز ۵ محور، تراش CNC | آلومینیوم، استیل، برنج | تکی
-- ws-02: قالب‌سازی پارس‌مولد | shamsabad | wire_edm_mold, injection_molding | وایرکات، تزریق ۲۵۰ تن | فولاد، ABS، PP
-- ws-03: ورق‌کاری البرز صنعت | shamsabad | sheet_metal | پرس برک CNC ۱۶۰ تن | ورق آهن، گالوانیزه، استیل
-- ws-04: پلیمر شرق | abbasabad | injection_molding | تزریق ۱۲۰ و ۳۰۰ تن | ABS، پلی‌کربنات، نایلون
-- ws-05: رنگ پودری نقش‌آذین | abbasabad | surface_finishing | رنگ پودری کوره ۶ متری | آهن، آلومینیوم
-- ws-06: لیزر برتر شرق | abbasabad | laser_cutting | لیزر فایبر ۶ کیلووات | آهن، استیل، آلومینیوم | تکی
-- ws-07: تراشکاری برادران نیک‌کار | chahardangeh | cnc_machining | تراش CNC تا ۴۰۰ میل | فولاد، برنج
-- ws-08: جوش و ساخت سازه پویا | chahardangeh | sheet_metal | جوش آرگون/CO2، گیوتین | آهن، استیل
-- ws-09: برش لیزر فولادگستر | shadabad | laser_cutting, sheet_metal | لیزر ۱۲ کیلووات، پرس برک | آهن، استیل، گالوانیزه
-- ws-10: خمکاری مقاطع آهن‌پیشه | shadabad | tube_bending, sheet_metal | رول و خم CNC لوله و پروفیل | پروفیل، لوله استیل و آلومینیوم
-- ws-11: ریخته‌گری دقیق خاوران | khavaran | casting | دایکست ۴۰۰ تن | آلومینیوم، زاماک
-- ws-12: آبکاری و آنودایز مهرگان | khavaran | surface_finishing | آنودایز سخت و رنگی، کروم | آلومینیوم، فولاد
-- ws-13: نمونه‌سازی سریع کرج‌پرینت | karaj | 3d_printing | پرینتر SLA و FDM | رزین، PLA، PETG، نایلون | تکی
-- ws-14: ماشین‌کاری سیمین‌دشت | karaj | cnc_machining | فرز CNC ۳ محور | آلومینیوم، پلی‌اتیلن، فولاد
-- ws-15: ریخته‌گری صنعتی سپاهان | isfahan | casting, cnc_machining | کوره القایی ۲ تن، فرز سنگین | چدن، فولاد، آلومینیوم
-- ws-16: لیزر و ورق نقش‌جهان | isfahan | laser_cutting | لیزر فایبر ۳ کیلووات | آهن، استیل
-- ws-17: قطعه‌سازان آذر | tabriz | cnc_machining, wire_edm_mold | تراش CNC، اسپارک | فولاد، آلومینیوم
+- khavaran: شهرک صنعتی خاوران (تهران جنوب‌شرق، ۲۵۰ هکتار — ریخته‌گری دایکست، رنگ پودری)
+- karaj: شهرک صنعتی سیمین‌دشت (البرز/کرج، ۹۵ هکتار — هاردآنودایز، پرینت سه‌بعدی، CNC)
+- eshtehard: شهرک صنعتی اشتهارد (استان البرز، ۱۶۵۰ هکتار — برش لیزر، تزریق پلاستیک، صنایع فلزی)
+- isfahan: شهرک صنعتی جی (اصفهان، کیلومتر ۳ جاده نائین، ۳۱۰ هکتار — برش لیزر، خمکاری، پرینت سه‌بعدی)
+- morchekhort: شهرک صنعتی مورچه‌خورت (اصفهان/شاهین‌شهر، ۵۳۵ هکتار — ریخته‌گری چدن، قالب‌سازی، CNC سنگین)
+- tabriz: شهرک صنعتی شهید سلیمی (تبریز، کیلومتر ۳۵ آذرشهر، ۱۱۰۰ هکتار — CNC، قالب‌سازی، ریخته‌گری چدن)
+- tous: شهرک صنعتی توس (مشهد، بزرگراه آسیایی، ۴۳۰ هکتار — قالب‌سازی، CNC، تزریق پلاستیک)
+- shiraz: شهرک صنعتی بزرگ شیراز (فارس/شیراز، ۱۴۰۰ هکتار — فرز و تراش CNC، قالب‌سازی)
 
 لیست منتورهای صنعتی (mentorIds):
 - m-01: مهندس فرهاد رضایی | cnc_machining, surface_finishing | DFM، فرز CNC، آنودایز | تهران
@@ -67,16 +48,17 @@ const SYSTEM_PROMPT = `تو دستیار هوشمند «ترب‌صنعت» (م�
 - m-03: استاد مجید حسینی | laser_cutting, sheet_metal | ورق‌کاری، برش لیزر، شاسی فلزی | تهران
 - m-04: مهندس امیرحسین شریفی | 3d_printing, cnc_machining, sheet_metal | مکاترونیک، تبدیل ایده به محصول/دستگاه | کرج/تهران
 - m-05: مهندس بهنام کاظمی | casting, surface_finishing | متالورژی، دایکست، پوشش سطح | اصفهان
-- m-06: مهندس مریم نوری | 3d_printing, injection_molding | نمونه‌سازی سریع SLA/SLS، تیراژ کم | تهران
+- m-06: مهندس مریم نوری | 3d_printing, injection_molding | نمونه‌سازی سریع SLA/SLS، تیراژ کم | تهران`;
 
+const SYSTEM_PROMPT_FOOTER = `
 فرمت دقیق خروجی JSON:
 {
   "answerFa": "پاسخ ۳ تا ۴ جمله‌ای فارسی (یا پیام کوتاه نامرتبط بودن در حالت off_topic)",
   "resultKind": "workshops | zones | mentors | off_topic",
   "methodIds": ["cnc_machining"],
   "zoneIds": ["shamsabad"],
-  "workshopIds": ["ws-01", "ws-14"],
-  "mentorIds": ["m-01"]
+  "workshopIds": ["ws-01", "ws-11"],
+  "mentorIds": ["m-01", "m-04"]
 }`;
 
 const VALID_KINDS = new Set(["workshops", "zones", "mentors", "off_topic"]);
@@ -114,7 +96,6 @@ function checkRateLimit(clientIp) {
   const now = Date.now();
   const windowStart = now - RATE_LIMIT_WINDOW_MS;
 
-  // Periodic cleanup to keep memory bounded in long-lived isolates
   if (rateLimitStore.size > 500) {
     for (const [ip, timestamps] of rateLimitStore) {
       const recent = timestamps.filter((t) => t > windowStart);
@@ -130,13 +111,97 @@ function checkRateLimit(clientIp) {
   const recent = existing.filter((t) => t > windowStart);
   if (recent.length >= RATE_LIMIT_MAX_REQUESTS) {
     const oldest = recent[0];
-    const retryAfterSec = Math.max(1, Math.ceil((oldest + RATE_LIMIT_WINDOW_MS - now) / 1000));
+    const retryAfterSec = Math.max(
+      1,
+      Math.ceil((oldest + RATE_LIMIT_WINDOW_MS - now) / 1000)
+    );
     return { allowed: false, retryAfterSec };
   }
 
   recent.push(now);
   rateLimitStore.set(clientIp, recent);
   return { allowed: true, retryAfterSec: 0 };
+}
+
+function safeParseJson(str, fallback) {
+  try {
+    return JSON.parse(str);
+  } catch {
+    return fallback;
+  }
+}
+
+function mapD1RowToWorkshop(row) {
+  return {
+    id: row.id,
+    nameFa: row.name_fa,
+    zoneId: row.zone_id,
+    addressFa: row.address_fa,
+    ownerNameFa: row.owner_name_fa,
+    phone: row.phone,
+    ...(row.website_url ? { websiteUrl: row.website_url } : {}),
+    aboutFa: row.about_fa,
+    methods: safeParseJson(row.methods_json, []),
+    machines: safeParseJson(row.machines_json, []),
+    materialsFa: safeParseJson(row.materials_json, []),
+    minMoq: Number(row.min_moq ?? 1),
+    leadTimeDays: [Number(row.lead_time_min ?? 3), Number(row.lead_time_max ?? 10)],
+    capacity: row.capacity || "normal",
+    verified: Boolean(row.verified),
+  };
+}
+
+function normalizeFa(input) {
+  return String(input || "")
+    .replace(/ي/g, "ی")
+    .replace(/ك/g, "ک")
+    .replace(/ة/g, "ه")
+    .replace(/\u200c/g, " ")
+    .toLowerCase();
+}
+
+function retrieveTopWorkshops(workshops, queryText, limit = 16) {
+  const normQuery = normalizeFa(queryText);
+  const tokens = normQuery
+    .split(/[\s،,.-؟?]+/)
+    .filter((t) => t.length > 1);
+
+  const scored = workshops.map((ws) => {
+    const haystack = normalizeFa(
+      [
+        ws.nameFa,
+        ws.zoneId,
+        ws.addressFa,
+        ws.aboutFa,
+        ...ws.methods,
+        ...ws.materialsFa,
+        ...ws.machines.map((m) => `${m.nameFa} ${m.specFa || ""}`),
+      ].join(" ")
+    );
+
+    let score = ws.verified ? 1 : 0;
+    for (const token of tokens) {
+      if (haystack.includes(token)) {
+        score += 3;
+      }
+    }
+    return { ws, score };
+  });
+
+  return scored
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((item) => item.ws);
+}
+
+function formatWorkshopsForPrompt(workshops) {
+  const lines = workshops.map((ws) => {
+    const methods = ws.methods.join(", ");
+    const machines = ws.machines.map((m) => m.nameFa).join("، ");
+    const materials = ws.materialsFa.slice(0, 4).join("، ");
+    return `- ${ws.id}: ${ws.nameFa} | ${ws.zoneId} | ${methods} | ${machines} | ${materials} | حداقل ${ws.minMoq}`;
+  });
+  return `\n\nلیست کارگاه‌های مرتبط از دیتابیس (workshopIds):\n${lines.join("\n")}`;
 }
 
 function extractJsonObject(rawText) {
@@ -156,7 +221,9 @@ function extractJsonObject(rawText) {
 
 function toStringArray(val) {
   if (!Array.isArray(val)) return [];
-  return val.filter((item) => typeof item === "string" && item.trim().length > 0).slice(0, 3);
+  return val
+    .filter((item) => typeof item === "string" && item.trim().length > 0)
+    .slice(0, 3);
 }
 
 function jsonResponse(payload, status = 200, extraHeaders = {}) {
@@ -168,6 +235,49 @@ function jsonResponse(payload, status = 200, extraHeaders = {}) {
       ...extraHeaders,
     },
   });
+}
+
+async function loadWorkshopsFromD1(env) {
+  if (!env.DB) return [];
+  try {
+    const { results } = await env.DB.prepare(
+      "SELECT id, name_fa, zone_id, address_fa, owner_name_fa, phone, website_url, about_fa, methods_json, machines_json, materials_json, min_moq, lead_time_min, lead_time_max, capacity, verified FROM workshops ORDER BY verified DESC, id ASC"
+    ).all();
+    return Array.isArray(results) ? results.map(mapD1RowToWorkshop) : [];
+  } catch {
+    return [];
+  }
+}
+
+async function handleWorkshopsList(request, env, requestUrl) {
+  if (request.method !== "GET") {
+    return jsonResponse({ ok: false, error: "Method not allowed" }, 405);
+  }
+  if (!env.DB) {
+    return jsonResponse({ ok: false, error: "Database unavailable" }, 503);
+  }
+
+  const zoneFilter = requestUrl.searchParams.get("zone")?.trim();
+  const methodFilter = requestUrl.searchParams.get("method")?.trim();
+
+  let workshops = await loadWorkshopsFromD1(env);
+  if (zoneFilter) {
+    workshops = workshops.filter((ws) => ws.zoneId === zoneFilter);
+  }
+  if (methodFilter) {
+    workshops = workshops.filter((ws) => ws.methods.includes(methodFilter));
+  }
+
+  return jsonResponse(
+    {
+      ok: true,
+      source: "d1",
+      count: workshops.length,
+      workshops,
+    },
+    200,
+    { "Cache-Control": "public, max-age=60" }
+  );
 }
 
 async function handleChat(request, env, requestUrl) {
@@ -250,8 +360,19 @@ async function handleChat(request, env, requestUrl) {
     return jsonResponse({ ok: false, error: "Invalid message sequence" }, 400);
   }
 
+  // Load real workshops from Cloudflare D1 and retrieve top-16 candidates for the prompt
+  const allWorkshops = await loadWorkshopsFromD1(env);
+  const latestUserQuery = cleanMessages[cleanMessages.length - 1].content;
+  const candidateWorkshops = retrieveTopWorkshops(allWorkshops, latestUserQuery, 16);
+  const workshopById = new Map(allWorkshops.map((ws) => [ws.id, ws]));
+
+  const systemPrompt =
+    SYSTEM_PROMPT_BASE +
+    formatWorkshopsForPrompt(candidateWorkshops) +
+    SYSTEM_PROMPT_FOOTER;
+
   const aiMessages = [
-    { role: "system", content: SYSTEM_PROMPT },
+    { role: "system", content: systemPrompt },
     ...cleanMessages,
   ];
 
@@ -282,23 +403,32 @@ async function handleChat(request, env, requestUrl) {
           return jsonResponse({
             ok: true,
             model,
+            source: "d1",
             answerFa: parsed.answerFa.trim(),
             resultKind: "off_topic",
             methodIds: [],
             zoneIds: [],
             workshopIds: [],
+            workshops: [],
             mentorIds: [],
           });
         }
 
+        const workshopIds = toStringArray(parsed.workshopIds).filter((id) =>
+          workshopById.has(id)
+        );
+        const hydratedWorkshops = workshopIds.map((id) => workshopById.get(id));
+
         return jsonResponse({
           ok: true,
           model,
+          source: "d1",
           answerFa: parsed.answerFa.trim(),
           resultKind,
           methodIds: toStringArray(parsed.methodIds),
           zoneIds: toStringArray(parsed.zoneIds),
-          workshopIds: toStringArray(parsed.workshopIds),
+          workshopIds,
+          workshops: hydratedWorkshops,
           mentorIds: toStringArray(parsed.mentorIds),
         });
       }
@@ -315,6 +445,9 @@ const worker = {
     const url = new URL(request.url);
     if (url.pathname === "/api/chat") {
       return handleChat(request, env, url);
+    }
+    if (url.pathname === "/api/workshops") {
+      return handleWorkshopsList(request, env, url);
     }
     return env.ASSETS.fetch(request);
   },

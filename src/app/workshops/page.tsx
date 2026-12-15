@@ -100,6 +100,7 @@ function WorkshopsContent() {
   const validInitialZone =
     initialZone && INDUSTRIAL_ZONES.some((z) => z.id === initialZone) ? initialZone : ALL;
 
+  const [allWorkshops, setAllWorkshops] = useState<Workshop[]>(DEMO_WORKSHOPS);
   const [city, setCity] = useState<string>(
     validInitialZone !== ALL ? cityGroupOf(validInitialZone) : ALL
   );
@@ -108,6 +109,24 @@ function WorkshopsContent() {
   const [method, setMethod] = useState<string>(urlMethod);
   const urlQuery = searchParams.get("q") ?? "";
   const [query, setQuery] = useState<string>(urlQuery);
+
+  // Hydrate live from Cloudflare D1 (/api/workshops) with instant fallback to local snapshot
+  useEffect(() => {
+    let active = true;
+    fetch("/api/workshops")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.ok && Array.isArray(data.workshops) && data.workshops.length > 0) {
+          setAllWorkshops(data.workshops as Workshop[]);
+        }
+      })
+      .catch(() => {
+        // Keep local snapshot if offline
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     setQuery(urlQuery);
@@ -133,7 +152,7 @@ function WorkshopsContent() {
 
   // Workshops matching method + search query (location applied separately for counts)
   const baseFiltered = useMemo(() => {
-    const byMethod = DEMO_WORKSHOPS.filter(
+    const byMethod = allWorkshops.filter(
       (ws) =>
         method === ALL ||
         ws.methods.includes(method as Workshop["methods"][number])
@@ -146,7 +165,7 @@ function WorkshopsContent() {
       .filter((item) => item.score > 0)
       .sort((a, b) => b.score - a.score)
       .map((item) => item.ws);
-  }, [method, query]);
+  }, [allWorkshops, method, query]);
 
   const countByZone = useMemo(() => {
     const counts: Record<string, number> = {};
