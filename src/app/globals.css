@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @font-face {
   font-family: "PelakFA";
@@ -63,6 +64,20 @@
   font-feature-settings: "tnum";
 }
 
+/* Hide visible scrollbars on internal scroll containers (chat, filter chips, drawers, modals) */
+.overflow-x-auto,
+.overflow-y-auto,
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.overflow-x-auto::-webkit-scrollbar,
+.overflow-y-auto::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 @keyframes torob-dock-top {
   from {
     opacity: 0.7;
@@ -115,3 +130,173 @@
     animation: none;
   }
 }
+
+/* ==========================================================================
+   Dark Mode Theme (defaults to OS prefers-color-scheme, toggleable in header)
+   ========================================================================== */
+html.dark,
+html.dark body {
+  background-color: #0b1120 !important;
+  color: #f1f5f9 !important;
+}
+
+/* Primary white surfaces -> elevated dark slate (excluding white studio macro cards) */
+html.dark .bg-white:not(.method-card-light) {
+  background-color: #111827 !important;
+}
+
+html.dark .bg-white\/95 {
+  background-color: rgba(17, 24, 39, 0.94) !important;
+}
+
+html.dark .bg-\[\#F8FAFC\] {
+  background-color: #0b1120 !important;
+}
+
+/* Subtle secondary surfaces */
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/50 {
+  background-color: #162032 !important;
+}
+
+html.dark .bg-slate-100 {
+  background-color: #1e293b !important;
+}
+
+/* Rose tint chips & active states */
+html.dark .bg-\[\#FEF2F3\] {
+  background-color: rgba(215, 57, 72, 0.16) !important;
+}
+
+html.dark .text-\[\#B42332\] {
+  color: #fda4af !important;
+}
+
+html.dark .border-rose-200,
+html.dark .border-rose-200\/70 {
+  border-color: rgba(244, 63, 94, 0.32) !important;
+}
+
+/* Borders */
+html.dark .border-slate-100 {
+  border-color: #1e293b !important;
+}
+
+html.dark .border-slate-200,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-200\/90 {
+  border-color: #273549 !important;
+}
+
+html.dark .border-slate-300 {
+  border-color: #334155 !important;
+}
+
+html.dark .divide-slate-100 > :not(:last-child) {
+  border-color: #1e293b !important;
+}
+
+/* Typography hierarchy */
+html.dark .text-slate-900,
+html.dark .text-slate-950 {
+  color: #f8fafc !important;
+}
+
+html.dark .text-slate-800 {
+  color: #e2e8f0 !important;
+}
+
+html.dark .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .text-slate-600 {
+  color: #94a3b8 !important;
+}
+
+html.dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+html.dark .text-slate-400 {
+  color: #64748b !important;
+}
+
+/* Hover states in dark mode */
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-100:hover {
+  background-color: #1e293b !important;
+}
+
+html.dark .hover\:bg-\[\#FEF2F3\]:hover {
+  background-color: rgba(215, 57, 72, 0.18) !important;
+}
+
+html.dark .hover\:text-slate-900:hover {
+  color: #f8fafc !important;
+}
+
+html.dark .hover\:border-slate-300:hover {
+  border-color: #475569 !important;
+}
+
+/* Bottom sticky chat gradient fade in dark mode */
+html.dark .from-white {
+  --tw-gradient-from: #111827 !important;
+}
+
+html.dark .via-white\/95 {
+  --tw-gradient-via: rgba(17, 24, 39, 0.95) !important;
+}
+
+/* Inputs, textareas, selects, and focus-within combo boxes */
+html.dark .focus-within\:bg-white:focus-within {
+  background-color: #111827 !important;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]):not(.bg-transparent),
+html.dark textarea:not(.bg-transparent),
+html.dark select {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #334155 !important;
+}
+
+html.dark input.bg-transparent,
+html.dark textarea.bg-transparent {
+  background-color: transparent !important;
+  color: #ffffff !important;
+}
+
+html.dark option {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Preserve crisp dark text on the 9 white-studio Apple macro method cards */
+html.dark .method-card-light {
+  background-color: #ffffff !important;
+}
+html.dark .method-card-light h3,
+html.dark .method-card-light .text-slate-950 {
+  color: #020617 !important;
+}
+html.dark .method-card-light .text-slate-700 {
+  color: #334155 !important;
+}
+html.dark .method-card-light .text-slate-600 {
+  color: #475569 !important;
+}
+html.dark .method-card-light .text-slate-500 {
+  color: #64748b !important;
+}
+html.dark .method-card-light .text-slate-400 {
+  color: #64748b !important;
+}
+

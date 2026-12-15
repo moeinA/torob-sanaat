@@ -16,12 +16,6 @@ import { WorkshopCard } from "@/components/WorkshopCard";
 
 const ALL = "all";
 
-const EXAMPLE_IDEAS = [
-  "۵۰ قاب آلومینیومی ضدآب",
-  "برش لیزر و خم ۲۰۰ براکت استیل",
-  "ساخت یک دستگاه بسته‌بندی کوچک",
-];
-
 function methodTitle(id: string): string {
   return MANUFACTURING_METHODS.find((m) => m.id === id)?.titleFa ?? id;
 }
@@ -353,7 +347,7 @@ function MentorsPageContent() {
         >
           <div className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50/50 p-2 transition-shadow focus-within:border-[#D73948] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#D73948]/15 sm:flex-row sm:items-end">
             <textarea
-              rows={turns.length > 0 ? 1 : 2}
+              rows={turns.length > 0 ? 1 : 3}
               value={ideaInput}
               onChange={(e) => setIdeaInput(e.target.value)}
               onKeyDown={(e) => {
@@ -391,47 +385,32 @@ function MentorsPageContent() {
               </button>
             </div>
           </div>
-
-          {turns.length === 0 && (
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-              {EXAMPLE_IDEAS.map((example) => (
-                <button
-                  key={example}
-                  type="button"
-                  onClick={() => void sendPrompt(example)}
-                  className="rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600 transition-colors hover:bg-[#FEF2F3] hover:text-[#D73948]"
-                >
-                  {example}
-                </button>
-              ))}
-            </div>
-          )}
         </form>
       </section>
 
       {/* Mentors Directory */}
-      <section className="mt-8">
-        <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-slate-100 pb-3">
+      <section className="mt-10">
+        <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-slate-100 pb-3.5">
           <h2 className="text-lg font-extrabold text-slate-900 sm:text-xl">
             منتورهای صنعتی
           </h2>
-          <p className="text-xs text-slate-500">
-            <span className="font-bold text-slate-800">
+          <p className="text-xs font-medium text-slate-600">
+            <span className="font-bold text-slate-900 tnum">
               {toPersianDigits(visibleMentors.length)}
             </span>{" "}
-            مشاور
+            مشاور فعال
           </p>
         </div>
 
-        {/* Specialty Filter Chips */}
-        <div className="mt-3.5 flex flex-wrap gap-1.5">
+        {/* Clean single-row scrollable specialty filter strip (reduces visual clutter) */}
+        <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-2">
           <button
             type="button"
             onClick={() => setSelectedSpecialty(ALL)}
-            className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+            className={`shrink-0 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
               selectedSpecialty === ALL
                 ? "border-[#D73948] bg-[#FEF2F3] font-bold text-[#B42332]"
-                : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
             }`}
           >
             همه
@@ -441,10 +420,10 @@ function MentorsPageContent() {
               key={m.id}
               type="button"
               onClick={() => setSelectedSpecialty(m.id)}
-              className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`shrink-0 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                 selectedSpecialty === m.id
                   ? "border-[#D73948] bg-[#FEF2F3] font-bold text-[#B42332]"
-                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                  : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
               }`}
             >
               {m.titleFa}
@@ -452,85 +431,90 @@ function MentorsPageContent() {
           ))}
         </div>
 
-        {/* Minimal Mentor Cards */}
+        {/* Spacious, high-contrast Mentor Cards */}
         {visibleMentors.length === 0 ? (
-          <div className="mt-5 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-6 py-10 text-center">
-            <p className="text-sm font-medium text-slate-600">
+          <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center">
+            <p className="text-sm font-medium text-slate-700">
               منتوری در این تخصص پیدا نشد.
             </p>
             <button
               type="button"
               onClick={() => setSelectedSpecialty(ALL)}
-              className="mt-2 text-xs font-semibold text-[#D73948] hover:underline"
+              className="mt-2.5 text-xs font-semibold text-[#D73948] hover:underline"
             >
               نمایش همه
             </button>
           </div>
         ) : (
-          <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {visibleMentors.map((mentor) => {
               const isRecommended = recommendedSet.has(mentor.id);
               return (
                 <article
                   key={mentor.id}
-                  className={`flex h-full flex-col rounded-xl border bg-white p-4 transition-colors ${
+                  className={`flex min-h-[255px] flex-col rounded-2xl border bg-white p-5 transition-colors sm:p-6 ${
                     isRecommended
                       ? "border-[#D73948]/50 ring-1 ring-[#D73948]/15"
                       : "border-slate-200 hover:border-slate-300"
                   }`}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-start gap-3.5">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={mentor.avatarUrl}
                       alt={mentor.nameFa}
-                      className="h-14 w-14 shrink-0 rounded-full border border-slate-100 object-cover"
+                      className="h-16 w-16 shrink-0 rounded-full border border-slate-200 object-cover"
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <h3 className="truncate text-sm font-bold text-slate-900">
+                        <h3 className="text-[15px] font-extrabold leading-6 text-slate-900">
                           {mentor.nameFa}
                         </h3>
                         {isRecommended && (
-                          <span className="shrink-0 rounded-md bg-[#FEF2F3] px-1.5 py-0.5 text-[10px] font-bold text-[#D73948]">
+                          <span className="shrink-0 rounded-md bg-[#FEF2F3] px-2 py-0.5 text-[11px] font-bold text-[#B42332]">
                             پیشنهادی
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 truncate text-xs text-slate-600">
+                      <p className="mt-1 text-xs font-medium leading-5 text-slate-700">
                         {mentor.titleFa}
                       </p>
-                      <p className="mt-1 text-[11px] text-slate-400">
+                      <p className="mt-1.5 text-xs text-slate-600 tnum">
                         {toPersianDigits(mentor.yearsExperience)} سال سابقه • {mentor.cityFa}
                       </p>
                     </div>
                   </div>
 
+                  {/* Short readable bio */}
+                  <p className="mt-4 line-clamp-2 text-xs leading-6 text-slate-600">
+                    {mentor.bioFa}
+                  </p>
+
                   {/* Specialty tags */}
-                  <div className="mt-3 flex flex-wrap gap-1.5">
+                  <div className="mt-4 flex flex-wrap gap-1.5">
                     {mentor.specialties.slice(0, 2).map((sp) => (
                       <span
                         key={sp}
-                        className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700"
+                        className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700"
                       >
                         {methodTitle(sp)}
                       </span>
                     ))}
                   </div>
 
-                  {/* Clean footer */}
-                  <div className="mt-auto pt-4">
-                    <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+                  {/* Clean high-contrast footer */}
+                  <div className="mt-auto pt-5">
+                    <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-4">
                       <p className="text-xs font-bold text-slate-900 tnum">
                         {formatToman(mentor.consultationFeeToman)}{" "}
-                        <span className="font-normal text-slate-400">
+                        <span className="font-normal text-slate-600">
                           تومان / {toPersianDigits(mentor.sessionDurationMin)} دقیقه
                         </span>
                       </p>
                       <button
                         type="button"
                         onClick={() => openBookingModal(mentor)}
-                        className="rounded-md bg-[#D73948] px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#BE2B39]"
+                        className="shrink-0 rounded-lg bg-[#D73948] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#BE2B39]"
                       >
                         رزرو مشاوره
                       </button>

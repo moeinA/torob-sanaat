@@ -9,54 +9,58 @@ interface MethodVisual {
 
 const METHOD_VISUALS: Record<MethodId, MethodVisual> = {
   cnc_machining: {
-    src: "/images/methods/cnc_machining.jpg?v=2",
+    src: "/images/methods/cnc_machining.jpg?v=3",
     fullBleed: true,
   },
   tube_bending: {
-    src: "/images/methods/tube_bending.jpg",
+    src: "/images/methods/tube_bending.jpg?v=2",
+    fullBleed: true,
   },
   laser_cutting: {
-    src: "/images/methods/laser_cutting.jpg?v=2",
+    src: "/images/methods/laser_cutting.jpg?v=3",
     fullBleed: true,
   },
   sheet_metal: {
-    src: "/images/methods/sheet_metal.jpg",
+    src: "/images/methods/sheet_metal.jpg?v=2",
+    fullBleed: true,
   },
   injection_molding: {
-    src: "/images/methods/injection_molding.jpg",
+    src: "/images/methods/injection_molding.jpg?v=2",
+    fullBleed: true,
   },
   "3d_printing": {
-    src: "/images/methods/3d_printing.jpg",
+    src: "/images/methods/3d_printing.jpg?v=2",
+    fullBleed: true,
   },
   casting: {
-    src: "/images/methods/casting.jpg",
+    src: "/images/methods/casting.jpg?v=2",
+    fullBleed: true,
   },
   surface_finishing: {
-    src: "/images/methods/surface_finishing.jpg",
+    src: "/images/methods/surface_finishing.jpg?v=2",
+    fullBleed: true,
   },
   wire_edm_mold: {
-    src: "/images/methods/wire_edm_mold.jpg",
+    src: "/images/methods/wire_edm_mold.jpg?v=2",
+    fullBleed: true,
   },
 };
 
 export function MethodsGrid() {
-  // Split 9 methods into 2 horizontal expanding rows (5 + 4) so all fit in 1 viewport
-  const topRow = MANUFACTURING_METHODS.slice(0, 5);
-  const bottomRow = MANUFACTURING_METHODS.slice(5);
-  const rows = [topRow, bottomRow];
+  // Split 9 methods into 3 horizontal expanding rows (3 × 3)
+  const rows = [
+    MANUFACTURING_METHODS.slice(0, 3),
+    MANUFACTURING_METHODS.slice(3, 6),
+    MANUFACTURING_METHODS.slice(6, 9),
+  ];
 
   return (
     <section className="bg-[#0B162C] py-8 sm:py-10">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-extrabold tracking-tight text-white sm:text-xl">
-              جستجو بر اساس روش تولید و ماشین‌آلات
-            </h2>
-            <p className="mt-1 text-xs text-slate-300/80">
-              ۹ حوزه اصلی ساخت صنعتی برای پیدا کردن کارگاه‌های هم‌رده و مقایسه مشخصات دستگاه‌ها
-            </p>
-          </div>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-extrabold tracking-tight text-white sm:text-xl">
+            جستجو بر اساس روش تولید و ماشین‌آلات
+          </h2>
           <Link
             href="/workshops"
             className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:border-[#D73948] hover:bg-[#D73948]"
@@ -70,7 +74,7 @@ export function MethodsGrid() {
           {rows.map((row, rowIdx) => (
             <div
               key={rowIdx}
-              className="flex flex-col gap-3 sm:grid sm:grid-cols-2 lg:flex lg:h-[215px] lg:flex-row"
+              className="flex flex-col gap-3 sm:grid sm:grid-cols-2 lg:flex lg:h-[195px] lg:flex-row"
             >
               {row.map((method) => {
                 const visual = METHOD_VISUALS[method.id];
@@ -80,22 +84,16 @@ export function MethodsGrid() {
                   <Link
                     key={method.id}
                     href={`/workshops?method=${method.id}`}
-                    className="group relative isolate flex h-[185px] min-w-0 flex-col justify-between overflow-hidden rounded-2xl bg-white p-4 [clip-path:inset(0_round_1rem)] transition-[flex-grow,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:shadow-lg lg:h-full lg:flex-1 lg:hover:flex-[2.25]"
+                    className="method-card-light group relative isolate flex h-[185px] min-w-0 flex-col justify-between overflow-hidden rounded-2xl bg-white p-4 [clip-path:inset(0_round_1rem)] transition-[flex-grow,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:shadow-lg lg:h-full lg:flex-1 lg:hover:flex-[1.75]"
                   >
-                    {/* Visual layer: pure white background matches white renders with zero hover seam */}
+                    {/* Visual layer: clean photography with zero flare/gradient overlay */}
                     {isFullBleed ? (
-                      <>
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={visual.src}
-                          alt={method.titleFa}
-                          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
-                        />
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 bg-gradient-to-l from-white via-white/88 to-white/15"
-                        />
-                      </>
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={visual.src}
+                        alt={method.titleFa}
+                        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+                      />
                     ) : (
                       <div className="pointer-events-none absolute inset-y-0 left-0 flex w-[62%] items-end justify-start p-2">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -109,17 +107,17 @@ export function MethodsGrid() {
 
                     {/* Top-right text (fixed widths prevent line re-wrapping during flex expansion) */}
                     <div className="relative z-10 w-full overflow-hidden">
-                      <h3 className="w-[150px] text-sm font-extrabold leading-snug text-slate-950 sm:w-auto lg:w-[165px]">
+                      <h3 className="w-[170px] text-sm font-extrabold leading-snug text-slate-950 sm:w-auto lg:w-[180px]">
                         {method.titleFa}
                       </h3>
                       <p
-                        className={`mt-1 w-[150px] text-[11px] font-medium tnum sm:w-auto lg:w-[165px] ${
+                        className={`mt-1 w-[170px] text-[11px] font-medium tnum sm:w-auto lg:w-[180px] ${
                           isFullBleed ? "text-slate-700" : "text-slate-500"
                         }`}
                       >
                         {method.specTagFa}
                       </p>
-                      <p className="mt-2 hidden w-[230px] text-xs leading-5 text-slate-600 opacity-0 transition-opacity delay-75 duration-300 group-hover:opacity-100 lg:block">
+                      <p className="mt-2 hidden w-[175px] text-xs leading-5 text-slate-600 opacity-0 transition-opacity delay-75 duration-300 group-hover:opacity-100 lg:block">
                         {method.shortDescFa}
                       </p>
                     </div>

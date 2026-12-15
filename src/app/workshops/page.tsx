@@ -496,7 +496,7 @@ function WorkshopsContent() {
                       {toPersianDigits(workshops.length)} کارگاه • {z.focusFa}
                     </p>
                   </div>
-                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                     {workshops.map((ws) => (
                       <WorkshopCard key={ws.id} ws={ws} />
                     ))}

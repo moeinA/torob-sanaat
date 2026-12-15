@@ -5,29 +5,16 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { ArrowLeft, Factory, Menu, Search, UserCheck, X } from "lucide-react";
 import { MANUFACTURING_METHODS } from "@/lib/taxonomy";
+import { TorobGearLogo } from "@/components/TorobGearLogo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 function TorobBrandLogo() {
   return (
     <Link
       href="/"
-      className="flex shrink-0 items-center gap-2.5 text-slate-900 transition-opacity hover:opacity-90"
+      className="flex shrink-0 items-center gap-2 text-slate-900 transition-opacity hover:opacity-90"
     >
-      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D73948] text-white shadow-xs">
-        <svg
-          viewBox="0 0 24 24"
-          className="h-5 w-5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
-          <circle cx="12" cy="12" r="5" />
-          <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" />
-        </svg>
-      </span>
+      <TorobGearLogo className="h-9 w-9 shrink-0" />
       <span className="text-xl font-extrabold tracking-tight text-[#D73948]">
         ترب‌صنعت
       </span>
@@ -230,11 +217,13 @@ export function Navbar() {
           </div>
         )}
 
-        <div className="flex shrink-0 items-center gap-2 md:hidden">
+        <div className="flex shrink-0 items-center gap-2">
+          <ThemeToggle />
+
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 md:hidden"
             aria-label={mobileOpen ? "بستن منو" : "باز کردن منو"}
             aria-expanded={mobileOpen}
           >

@@ -72,7 +72,7 @@ export function WorkshopCard({ ws }: { ws: Workshop }) {
 
   return (
     <>
-      <article className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-slate-300">
+      <article className="flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-slate-300">
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -98,16 +98,6 @@ export function WorkshopCard({ ws }: { ws: Workshop }) {
               {ws.addressFa}
             </p>
           </div>
-
-          {capacity && (
-            <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-slate-600">
-              <span
-                aria-hidden="true"
-                className={`h-2 w-2 rounded-full ${capacity.dotClass}`}
-              />
-              {capacity.labelFa}
-            </span>
-          )}
         </div>
 
         {/* City + Methods */}
@@ -124,22 +114,6 @@ export function WorkshopCard({ ws }: { ws: Workshop }) {
               {methodTitle(m)}
             </span>
           ))}
-        </div>
-
-        {/* Main machines + materials */}
-        <div className="mt-3 space-y-1.5 text-xs leading-5">
-          {ws.machines.slice(0, 2).map((machine) => (
-            <p key={machine.nameFa} className="line-clamp-2 text-slate-700">
-              <span className="font-semibold text-slate-900">{machine.nameFa}</span>
-              {machine.specFa && (
-                <span className="text-slate-600"> • {machine.specFa}</span>
-              )}
-            </p>
-          ))}
-          <p className="text-xs leading-5 text-slate-600">
-            <span className="font-medium text-slate-700">متریال: </span>
-            {ws.materialsFa.join("، ")}
-          </p>
         </div>
 
         {/* Accessible footer */}
@@ -193,6 +167,10 @@ export function WorkshopCard({ ws }: { ws: Workshop }) {
                       />
                     )}
                   </h2>
+                  <span className="inline-flex items-center gap-1 rounded-md border border-rose-200/70 bg-[#FEF2F3] px-2 py-0.5 text-[11px] font-semibold text-[#B42332]">
+                    <MapPin aria-hidden="true" className="h-3 w-3 shrink-0" />
+                    <span>{cityLabel}</span>
+                  </span>
                   {capacity && (
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
                       <span
