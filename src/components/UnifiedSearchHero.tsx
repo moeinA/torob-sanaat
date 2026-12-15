@@ -152,14 +152,15 @@ function ChatTurnView({
         </div>
       </div>
 
-      {/* Dynamic Staggered Cards: Shows BOTH Workshops & Mentors (plus Zones when asked) */}
-      <div
-        className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          showCardsContainer
-            ? "grid-rows-[1fr] opacity-100"
-            : "grid-rows-[0fr] opacity-0"
-        }`}
-      >
+      {/* Dynamic Staggered Cards: Shows BOTH Workshops & Mentors (plus Zones when asked); hidden for off-topic */}
+      {turn.resultKind !== "off_topic" && (
+        <div
+          className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            showCardsContainer
+              ? "grid-rows-[1fr] opacity-100"
+              : "grid-rows-[0fr] opacity-0"
+          }`}
+        >
         <div className="overflow-hidden">
           <div className="space-y-6 pt-1">
             {/* Industrial Zones block (when prompt specifically asks about zones) */}
@@ -362,7 +363,8 @@ function ChatTurnView({
             )}
           </div>
         </div>
-      </div>
+        </div>
+      )}
     </div>
   );
 }

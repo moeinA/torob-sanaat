@@ -202,7 +202,18 @@ function rankMentorsForAnswer(
   return (matched.length > 0 ? matched : DEMO_MENTORS).slice(0, 3);
 }
 
-export type AnswerResultKind = "workshops" | "zones" | "mentors";
+export type AnswerResultKind = "workshops" | "zones" | "mentors" | "off_topic";
+
+const OFF_TOPIC_RESPONSE_FA =
+  "این سوال به حوزه کاری ترب‌صنعت مرتبط نیست. من فقط می‌توانم درباره ساخت قطعات و محصولات، انتخاب روش تولید، کارگاه‌ها و ماشین‌آلات صنعتی یا معرفی منتور ساخت به شما کمک کنم.";
+
+const OFF_TOPIC_PATTERN =
+  /سالاد|غذا|آشپزی|پیتزا|کیک|خورشت|قرمه|قیمه|برنج|شیرینی|قهوه|چای|رستوران|دستور پخت|آب\s*و\s*هوا|هواشناسی|فوتبال|فیلم|سریال|آهنگ|موسیقی|شعر|داستان|جوک|لطیفه|طالع|فال|رژیم|لاغر|پزشک|دارو|بیماری|سفر|تور|بلیط|هتل|ارز|دلار|بیت\s*کوین|سهام|بورس|ترجمه|تکلیف|امتحان|انشا/;
+
+function isLikelyOffTopic(normalized: string, hasDetectedDomain: boolean): boolean {
+  if (hasDetectedDomain) return false;
+  return OFF_TOPIC_PATTERN.test(normalized);
+}
 
 export interface ChatTurnData {
   id: string;
@@ -241,6 +252,27 @@ export function generateAnswerTurn(query: string, existingId?: string): ChatTurn
   const normalized = normalizePersianText(query);
   const guidance = analyzeManufacturingIdea(query);
   const intent = detectLiveIntent(query, "auto");
+
+  const hasManufacturingDomain =
+    Boolean(intent.detectedMethodId || intent.detectedZoneId) ||
+    /کارگاه|دستگاه|قطعه|تولید|صنعت|فلز|آلومینیوم|استیل|آهن|فولاد|ورق|لوله|پروفیل|پلاستیک|پلیمر|قالب|برش|خم|جوش|تراش|فرز|لیزر|ریخته|آبکاری|آنودایز|پرینت|نقشه|منتور|شهرک|cnc|step|dxf|dfm/.test(
+      normalized
+    );
+
+  if (isLikelyOffTopic(normalized, hasManufacturingDomain)) {
+    return {
+      id: existingId ?? `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      query,
+      status: "ready",
+      resultKind: "off_topic",
+      answerText: OFF_TOPIC_RESPONSE_FA,
+      workshops: [],
+      zones: [],
+      mentors: [],
+      seeAllLabelFa: "",
+      seeAllHref: "/workshops",
+    };
+  }
 
   const asksForZone =
     /شهرک|قطب صنعتی|منطقه صنعتی|کدوم شهرک|کجا برم|کجاست|آدرس شهرک|بازار آهن/.test(
@@ -344,6 +376,21 @@ export async function fetchLlmAnswerTurn(
     const data = (await res.json()) as WorkerChatApiResponse;
     if (!data?.ok || !data.answerFa?.trim()) {
       return fallback;
+    }
+
+    if (data.resultKind === "off_topic") {
+      return {
+        id: turnId,
+        query,
+        status: "ready",
+        resultKind: "off_topic",
+        answerText: data.answerFa.trim(),
+        workshops: [],
+        zones: [],
+        mentors: [],
+        seeAllLabelFa: "",
+        seeAllHref: "/workshops",
+      };
     }
 
     const validMethodIds = (data.methodIds ?? []).filter((id): id is MethodId =>
