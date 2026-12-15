@@ -16,7 +16,8 @@ const METHOD_VISUALS: Record<MethodId, MethodVisual> = {
     src: "/images/methods/tube_bending.jpg",
   },
   laser_cutting: {
-    src: "/images/methods/laser_cutting.jpg",
+    src: "/images/methods/laser_cutting.jpg?v=2",
+    fullBleed: true,
   },
   sheet_metal: {
     src: "/images/methods/sheet_metal.jpg",
@@ -106,19 +107,19 @@ export function MethodsGrid() {
                       </div>
                     )}
 
-                    {/* Top-right text */}
-                    <div className="relative z-10 max-w-[78%] lg:max-w-[72%]">
-                      <h3 className="text-sm font-extrabold leading-snug text-slate-950">
+                    {/* Top-right text (fixed widths prevent line re-wrapping during flex expansion) */}
+                    <div className="relative z-10 w-full overflow-hidden">
+                      <h3 className="w-[150px] text-sm font-extrabold leading-snug text-slate-950 sm:w-auto lg:w-[165px]">
                         {method.titleFa}
                       </h3>
                       <p
-                        className={`mt-1 text-[11px] font-medium tnum ${
+                        className={`mt-1 w-[150px] text-[11px] font-medium tnum sm:w-auto lg:w-[165px] ${
                           isFullBleed ? "text-slate-700" : "text-slate-500"
                         }`}
                       >
                         {method.specTagFa}
                       </p>
-                      <p className="mt-2 hidden line-clamp-2 text-xs leading-5 text-slate-600 opacity-0 transition-opacity duration-300 group-hover:opacity-100 lg:block">
+                      <p className="mt-2 hidden w-[230px] text-xs leading-5 text-slate-600 opacity-0 transition-opacity delay-75 duration-300 group-hover:opacity-100 lg:block">
                         {method.shortDescFa}
                       </p>
                     </div>
