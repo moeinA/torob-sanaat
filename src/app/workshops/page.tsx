@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { MapPin, Search, X } from "lucide-react";
+import { MapPin, Search, SlidersHorizontal, X } from "lucide-react";
 import {
   INDUSTRIAL_ZONES,
   MANUFACTURING_METHODS,
@@ -109,6 +109,16 @@ function WorkshopsContent() {
   const [method, setMethod] = useState<string>(urlMethod);
   const urlQuery = searchParams.get("q") ?? "";
   const [query, setQuery] = useState<string>(urlQuery);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileFiltersOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileFiltersOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileFiltersOpen]);
 
   // Hydrate live from Cloudflare D1 (/api/workshops) with instant fallback to local snapshot
   useEffect(() => {
@@ -195,8 +205,9 @@ function WorkshopsContent() {
   }, [baseFiltered, city, zone]);
 
   const totalShown = grouped.reduce((sum, g) => sum + g.workshops.length, 0);
-  const hasFilters =
-    city !== ALL || zone !== ALL || method !== ALL || query.trim() !== "";
+  const activeFilterCount =
+    (city !== ALL ? 1 : 0) + (zone !== ALL ? 1 : 0) + (method !== ALL ? 1 : 0);
+  const hasFilters = activeFilterCount > 0 || query.trim() !== "";
 
   function resetFilters() {
     setCity(ALL);
@@ -213,12 +224,117 @@ function WorkshopsContent() {
   const chipActive = "border-[#D73948] bg-[#FEF2F3] text-[#B42332]";
   const chipIdle = "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50";
 
+  const filterControls = (
+    <div className="divide-y divide-slate-100">
+      {/* Categories / Methods (Divar-style vertical list) */}
+      <div className="pb-5">
+        <p className="mb-2.5 text-xs font-semibold text-slate-400">روش‌های ساخت</p>
+        <ul className="space-y-0.5">
+          <li>
+            <button
+              type="button"
+              onClick={() => setMethod(ALL)}
+              className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-right text-xs transition-colors ${
+                method === ALL
+                  ? "bg-[#FEF2F3] font-bold text-[#D73948]"
+                  : "font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              }`}
+            >
+              <span>همه روش‌های ساخت</span>
+            </button>
+          </li>
+          {MANUFACTURING_METHODS.map((m) => {
+            const active = method === m.id;
+            return (
+              <li key={m.id}>
+                <button
+                  type="button"
+                  onClick={() => setMethod(m.id)}
+                  className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-right text-xs transition-colors ${
+                    active
+                      ? "bg-[#FEF2F3] font-bold text-[#D73948]"
+                      : "font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  }`}
+                >
+                  <span>{m.titleFa}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      {/* City */}
+      <div className="py-5">
+        <p className="mb-2.5 text-xs font-semibold text-slate-400">شهر</p>
+        <div className="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              setCity(ALL);
+              setZone(ALL);
+            }}
+            className={`${chipBase} ${city === ALL ? chipActive : chipIdle}`}
+          >
+            همه شهرها
+            <span className="text-[11px] text-slate-400">
+              {toPersianDigits(baseFiltered.length)}
+            </span>
+          </button>
+          {cities.map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => {
+                setCity(c);
+                setZone(ALL);
+              }}
+              className={`${chipBase} ${city === c ? chipActive : chipIdle}`}
+            >
+              {c}
+              <span className="text-[11px] text-slate-400">
+                {toPersianDigits(countByCity[c] ?? 0)}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Industrial Zone */}
+      <div className="pt-5">
+        <p className="mb-2.5 text-xs font-semibold text-slate-400">شهرک / منطقه صنعتی</p>
+        <div className="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => setZone(ALL)}
+            className={`${chipBase} ${zone === ALL ? chipActive : chipIdle}`}
+          >
+            همه مناطق
+          </button>
+          {zonesInCity.map((z) => (
+            <button
+              key={z.id}
+              type="button"
+              onClick={() => setZone(z.id)}
+              className={`${chipBase} ${zone === z.id ? chipActive : chipIdle}`}
+            >
+              {z.nameFa}
+              <span className="text-[11px] text-slate-400">
+                {toPersianDigits(countByZone[z.id] ?? 0)}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <div className="mx-auto max-w-[1440px] lg:flex lg:items-start">
-      {/* Static full-page right-side filters sidebar (RTL start) */}
+      {/* Desktop static right-side filters sidebar (RTL start) */}
       <aside
         aria-label="فیلترهای کارگاه‌ها"
-        className="w-full border-b border-slate-200 bg-white px-5 py-6 lg:sticky lg:top-[6.75rem] lg:h-[calc(100vh-6.75rem)] lg:w-72 lg:shrink-0 lg:overflow-y-auto lg:border-b-0 lg:border-l xl:w-80"
+        className="hidden bg-white px-5 py-6 lg:sticky lg:top-[6.75rem] lg:block lg:h-[calc(100vh-6.75rem)] lg:w-72 lg:shrink-0 lg:overflow-y-auto lg:border-l lg:border-slate-200 xl:w-80"
       >
         <div className="flex items-center justify-between pb-4">
           <h2 className="text-sm font-bold text-slate-900">فیلترها</h2>
@@ -233,118 +349,82 @@ function WorkshopsContent() {
           )}
         </div>
 
-        <div className="divide-y divide-slate-100">
-          {/* Categories / Methods (Divar-style vertical list) */}
-          <div className="pb-5">
-            <p className="mb-2.5 text-xs font-semibold text-slate-400">روش‌های ساخت</p>
-            <ul className="space-y-0.5">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => setMethod(ALL)}
-                  className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-right text-xs transition-colors ${
-                    method === ALL
-                      ? "bg-[#FEF2F3] font-bold text-[#D73948]"
-                      : "font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                  }`}
-                >
-                  <span>همه روش‌های ساخت</span>
-                </button>
-              </li>
-              {MANUFACTURING_METHODS.map((m) => {
-                const active = method === m.id;
-                return (
-                  <li key={m.id}>
-                    <button
-                      type="button"
-                      onClick={() => setMethod(m.id)}
-                      className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-right text-xs transition-colors ${
-                        active
-                          ? "bg-[#FEF2F3] font-bold text-[#D73948]"
-                          : "font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                      }`}
-                    >
-                      <span>{m.titleFa}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+        {filterControls}
+      </aside>
 
-          {/* City */}
-          <div className="py-5">
-            <p className="mb-2.5 text-xs font-semibold text-slate-400">شهر</p>
-            <div className="flex flex-wrap gap-1.5">
+      {/* Mobile slide-over filters drawer */}
+      {mobileFiltersOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="فیلترهای کارگاه‌ها"
+          className="fixed inset-0 z-50 flex justify-start lg:hidden"
+        >
+          <div
+            className="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px]"
+            onClick={() => setMobileFiltersOpen(false)}
+            aria-hidden="true"
+          />
+          <div className="relative z-10 flex h-full w-full max-w-xs flex-col bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-extrabold text-slate-900">فیلترها</h2>
+                {hasFilters && (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="text-xs font-semibold text-[#D73948] hover:underline"
+                  >
+                    حذف همه
+                  </button>
+                )}
+              </div>
               <button
                 type="button"
-                onClick={() => {
-                  setCity(ALL);
-                  setZone(ALL);
-                }}
-                className={`${chipBase} ${city === ALL ? chipActive : chipIdle}`}
+                onClick={() => setMobileFiltersOpen(false)}
+                aria-label="بستن فیلترها"
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
               >
-                همه شهرها
-                <span className="text-[11px] text-slate-400">
-                  {toPersianDigits(baseFiltered.length)}
-                </span>
+                <X className="h-4 w-4" />
               </button>
-              {cities.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => {
-                    setCity(c);
-                    setZone(ALL);
-                  }}
-                  className={`${chipBase} ${city === c ? chipActive : chipIdle}`}
-                >
-                  {c}
-                  <span className="text-[11px] text-slate-400">
-                    {toPersianDigits(countByCity[c] ?? 0)}
-                  </span>
-                </button>
-              ))}
             </div>
-          </div>
 
-          {/* Industrial Zone */}
-          <div className="pt-5">
-            <p className="mb-2.5 text-xs font-semibold text-slate-400">شهرک / منطقه صنعتی</p>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex-1 overflow-y-auto px-5 py-4">{filterControls}</div>
+
+            <div className="border-t border-slate-100 bg-white px-5 py-3.5">
               <button
                 type="button"
-                onClick={() => setZone(ALL)}
-                className={`${chipBase} ${zone === ALL ? chipActive : chipIdle}`}
+                onClick={() => setMobileFiltersOpen(false)}
+                className="w-full rounded-xl bg-[#D73948] py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#BE2B39]"
               >
-                همه مناطق
+                مشاهده {toPersianDigits(totalShown)} کارگاه
               </button>
-              {zonesInCity.map((z) => (
-                <button
-                  key={z.id}
-                  type="button"
-                  onClick={() => setZone(z.id)}
-                  className={`${chipBase} ${zone === z.id ? chipActive : chipIdle}`}
-                >
-                  {z.nameFa}
-                  <span className="text-[11px] text-slate-400">
-                    {toPersianDigits(countByZone[z.id] ?? 0)}
-                  </span>
-                </button>
-              ))}
             </div>
           </div>
         </div>
-      </aside>
+      )}
 
       {/* Main content area */}
-      <div className="min-w-0 flex-1 px-4 py-8 sm:px-6 lg:px-8">
-        {/* Header + Result summary */}
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+      <div className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        {/* Header + Result summary + Mobile Filters Drawer Button */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
             {query.trim() ? `نتایج جستجو برای «${query.trim()}»` : "لیست کارگاه‌ها"}
           </h1>
-          <div className="flex flex-wrap items-baseline gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-[#D73948]/50 hover:text-[#D73948] lg:hidden"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[#D73948]" />
+              <span>فیلترها</span>
+              {activeFilterCount > 0 && (
+                <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-[#D73948] px-1 text-[10px] font-bold text-white tnum">
+                  {toPersianDigits(activeFilterCount)}
+                </span>
+              )}
+            </button>
             {hasFilters && (
               <button
                 type="button"
@@ -355,7 +435,7 @@ function WorkshopsContent() {
                 حذف فیلترها
               </button>
             )}
-            <p className="text-sm text-slate-500">
+            <p className="text-xs text-slate-500 sm:text-sm">
               <span className="font-bold text-slate-800">{toPersianDigits(totalShown)}</span> کارگاه در{" "}
               <span className="font-bold text-slate-800">{toPersianDigits(grouped.length)}</span> منطقه
             </p>

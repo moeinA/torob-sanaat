@@ -1,23 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import {
-  AlertCircle,
-  ArrowLeft,
-  CheckCircle2,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { ArrowLeft, CheckCircle2, Sparkles, X } from "lucide-react";
 import { MANUFACTURING_METHODS, toPersianDigits } from "@/lib/taxonomy";
+import { DEMO_MENTORS, formatToman, type Mentor } from "@/lib/mentors";
 import {
-  DEMO_MENTORS,
-  analyzeManufacturingIdea,
-  formatToman,
-  type IdeaGuidance,
-  type Mentor,
-} from "@/lib/mentors";
+  createPendingTurn,
+  fetchLlmAnswerTurn,
+  type ChatHistoryMessage,
+  type ChatTurnData,
+} from "@/lib/answerEngine";
+import { WorkshopCard } from "@/components/WorkshopCard";
 
 const ALL = "all";
 
@@ -31,46 +26,263 @@ function methodTitle(id: string): string {
   return MANUFACTURING_METHODS.find((m) => m.id === id)?.titleFa ?? id;
 }
 
+function MentorChatTurnView({
+  turn,
+  isLatest,
+  onBookMentor,
+}: {
+  turn: ChatTurnData;
+  isLatest: boolean;
+  onBookMentor: (mentor: Mentor) => void;
+}) {
+  const [phase, setPhase] = useState<"thinking" | "typing" | "done">(() =>
+    turn.status === "loading" ? "thinking" : isLatest ? "typing" : "done"
+  );
+  const [typedLen, setTypedLen] = useState(() =>
+    turn.status === "ready" && !isLatest ? turn.answerText.length : 0
+  );
+  const [cardsRevealed, setCardsRevealed] = useState(
+    () => turn.status === "ready" && !isLatest
+  );
+
+  useEffect(() => {
+    if (turn.status === "loading") {
+      setPhase("thinking");
+      setTypedLen(0);
+      setCardsRevealed(false);
+    } else if (phase === "thinking") {
+      setPhase("typing");
+      setTypedLen(0);
+    }
+  }, [turn.status, turn.id, phase]);
+
+  useEffect(() => {
+    if (phase !== "typing") return;
+    if (typedLen >= turn.answerText.length) {
+      setPhase("done");
+      return;
+    }
+    const step = 3;
+    const timer = window.setTimeout(() => {
+      setTypedLen((prev) => Math.min(prev + step, turn.answerText.length));
+    }, 18);
+    return () => window.clearTimeout(timer);
+  }, [phase, typedLen, turn.answerText]);
+
+  useEffect(() => {
+    if (phase === "done") {
+      const raf = window.requestAnimationFrame(() => {
+        setCardsRevealed(true);
+      });
+      return () => window.cancelAnimationFrame(raf);
+    }
+  }, [phase]);
+
+  const showCardsContainer = phase === "done" && turn.resultKind !== "off_topic";
+
+  return (
+    <div className="space-y-4">
+      {/* User Prompt Bubble */}
+      <div className="flex justify-start">
+        <div className="max-w-xl rounded-2xl rounded-tr-sm border border-slate-200/80 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-900 sm:text-sm">
+          {turn.query}
+        </div>
+      </div>
+
+      {/* AI Answer */}
+      <div className="flex items-start gap-3">
+        <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FEF2F3] text-[#D73948]">
+          <Sparkles className="h-3.5 w-3.5" />
+        </div>
+        <div className="min-w-0 flex-1">
+          {phase === "thinking" ? (
+            <div className="flex items-center gap-2 py-1 text-xs font-medium text-slate-500">
+              <span>در حال بررسی فنی و انتخاب مسیر ساخت</span>
+              <span className="inline-flex items-center gap-1" aria-hidden="true">
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#D73948] [animation-delay:-0.3s]" />
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#D73948] [animation-delay:-0.15s]" />
+                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#D73948]" />
+              </span>
+            </div>
+          ) : (
+            <p className="text-xs leading-7 text-slate-800 sm:text-sm sm:leading-7">
+              <span>{turn.answerText.slice(0, typedLen)}</span>
+              {phase === "typing" && (
+                <span
+                  aria-hidden="true"
+                  className="mr-0.5 inline-block h-3.5 w-[2px] translate-y-0.5 animate-pulse bg-[#D73948]"
+                />
+              )}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Grounded Mentors + Workshops Cards (hidden on off_topic) */}
+      {turn.resultKind !== "off_topic" && (
+        <div
+          className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            showCardsContainer
+              ? "grid-rows-[1fr] opacity-100"
+              : "grid-rows-[0fr] opacity-0"
+          }`}
+        >
+          <div className="overflow-hidden">
+            <div className="space-y-5 pt-1">
+              {/* Recommended Mentors */}
+              {turn.mentors.length > 0 && (
+                <div>
+                  <p className="mb-2.5 text-xs font-bold text-slate-700">
+                    منتورهای پیشنهادی برای این پروژه ({toPersianDigits(Math.min(turn.mentors.length, 3))})
+                  </p>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {turn.mentors.slice(0, 3).map((mentor, idx) => (
+                      <div
+                        key={mentor.id}
+                        style={{ transitionDelay: `${idx * 90}ms` }}
+                        className={`transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          cardsRevealed
+                            ? "translate-y-0 scale-100 opacity-100"
+                            : "translate-y-4 scale-[0.97] opacity-0"
+                        }`}
+                      >
+                        <div className="flex h-full flex-col rounded-xl border border-rose-200/70 bg-white p-3.5">
+                          <div className="flex items-center gap-2.5">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={mentor.avatarUrl}
+                              alt={mentor.nameFa}
+                              className="h-11 w-11 shrink-0 rounded-full border border-slate-100 object-cover"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <h3 className="truncate text-xs font-bold text-slate-900 sm:text-sm">
+                                {mentor.nameFa}
+                              </h3>
+                              <p className="mt-0.5 truncate text-[11px] text-slate-600">
+                                {mentor.titleFa}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+                            <span className="text-[11px] font-bold text-slate-900 tnum">
+                              {formatToman(mentor.consultationFeeToman)} تومان
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => onBookMentor(mentor)}
+                              className="rounded-lg bg-[#D73948] px-2.5 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#BE2B39]"
+                            >
+                              رزرو مشاوره
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Recommended Workshops */}
+              {turn.workshops.length > 0 && (
+                <div>
+                  <div className="mb-2.5 flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold text-slate-700">
+                      کارگاه‌های مرتبط ({toPersianDigits(turn.workshops.length)})
+                    </p>
+                    <Link
+                      href={`/workshops?q=${encodeURIComponent(turn.query)}`}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#D73948] hover:underline"
+                    >
+                      <span>مشاهده همه کارگاه‌ها</span>
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {turn.workshops.map((ws, idx) => (
+                      <div
+                        key={ws.id}
+                        style={{ transitionDelay: `${(idx + 2) * 90}ms` }}
+                        className={`transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          cardsRevealed
+                            ? "translate-y-0 scale-100 opacity-100"
+                            : "translate-y-4 scale-[0.97] opacity-0"
+                        }`}
+                      >
+                        <WorkshopCard ws={ws} />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function MentorsPageContent() {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q") ?? "";
 
-  const [ideaInput, setIdeaInput] = useState(initialQuery);
-  const [guidance, setGuidance] = useState<IdeaGuidance | null>(() =>
-    initialQuery.trim() ? analyzeManufacturingIdea(initialQuery) : null
-  );
+  const [ideaInput, setIdeaInput] = useState("");
+  const [turns, setTurns] = useState<ChatTurnData[]>([]);
   const [selectedSpecialty, setSelectedSpecialty] = useState<string>(ALL);
   const [bookingMentor, setBookingMentor] = useState<Mentor | null>(null);
   const [bookingPhone, setBookingPhone] = useState("");
   const [bookingBrief, setBookingBrief] = useState("");
   const [bookingSubmitted, setBookingSubmitted] = useState(false);
 
-  useEffect(() => {
-    if (initialQuery.trim()) {
-      setIdeaInput(initialQuery);
-      setGuidance(analyzeManufacturingIdea(initialQuery));
-    }
-  }, [initialQuery]);
+  const initialSentRef = useRef<string | null>(null);
+  const isSending = turns.some((t) => t.status === "loading");
 
-  function handleAnalyze(text?: string) {
-    const target = (text ?? ideaInput).trim();
-    if (!target) return;
-    setIdeaInput(target);
-    setGuidance(analyzeManufacturingIdea(target));
+  async function sendPrompt(raw: string) {
+    const trimmed = raw.trim();
+    if (!trimmed || isSending) return;
+
+    const history: ChatHistoryMessage[] = turns
+      .filter((t) => t.status === "ready")
+      .flatMap((t) => [
+        { role: "user" as const, content: t.query },
+        { role: "assistant" as const, content: t.answerText },
+      ]);
+
+    const pending = createPendingTurn(trimmed);
+    setTurns((prev) => [...prev, pending]);
+    setIdeaInput("");
     setSelectedSpecialty(ALL);
+
+    const resolved = await fetchLlmAnswerTurn(trimmed, history, pending.id);
+    setTurns((prev) =>
+      prev.map((item) => (item.id === pending.id ? resolved : item))
+    );
   }
 
+  useEffect(() => {
+    const trimmed = initialQuery.trim();
+    if (trimmed && initialSentRef.current !== trimmed) {
+      initialSentRef.current = trimmed;
+      void sendPrompt(trimmed);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialQuery]);
+
   function openBookingModal(mentor: Mentor) {
+    const latestQuery = turns[turns.length - 1]?.query ?? "";
     setBookingMentor(mentor);
-    setBookingBrief(ideaInput.trim());
+    setBookingBrief(latestQuery || ideaInput.trim());
     setBookingPhone("");
     setBookingSubmitted(false);
   }
 
-  const recommendedSet = useMemo(
-    () => new Set(guidance?.recommendedMentorIds ?? []),
-    [guidance]
-  );
+  const latestTurn = turns[turns.length - 1];
+  const recommendedSet = useMemo(() => {
+    if (!latestTurn || latestTurn.status !== "ready" || latestTurn.resultKind === "off_topic") {
+      return new Set<string>();
+    }
+    return new Set(latestTurn.mentors.map((m) => m.id));
+  }, [latestTurn]);
 
   const visibleMentors = useMemo(() => {
     const filtered = DEMO_MENTORS.filter(
@@ -90,40 +302,80 @@ function MentorsPageContent() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      {/* Minimal Top AI Box */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
-        <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-[#D73948]" />
-          <h1 className="text-base font-extrabold text-slate-900 sm:text-lg">
-            چه چیزی می‌خوای بسازی؟
-          </h1>
+      {/* Live AI Chat Advisor Box (same Cloudflare Workers AI + D1 engine as homepage) */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_6px_24px_rgb(15,23,42,0.04)] sm:p-5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FEF2F3] text-[#D73948]">
+              <Sparkles className="h-4 w-4" />
+            </span>
+            <h1 className="text-base font-extrabold text-slate-900 sm:text-lg">
+              چه چیزی می‌خوای بسازی؟
+            </h1>
+          </div>
+
+          {turns.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setTurns([]);
+                setIdeaInput("");
+              }}
+              aria-label="بستن گفتگو"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
+            >
+              <X className="h-3.5 w-3.5" />
+              <span>بستن</span>
+            </button>
+          )}
         </div>
+
+        {/* Live Chat Thread */}
+        {turns.length > 0 && (
+          <div className="mt-4 space-y-6 border-t border-slate-100 pt-4">
+            {turns.map((turn, idx) => (
+              <MentorChatTurnView
+                key={turn.id}
+                turn={turn}
+                isLatest={idx === turns.length - 1}
+                onBookMentor={openBookingModal}
+              />
+            ))}
+          </div>
+        )}
 
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            handleAnalyze();
+            void sendPrompt(ideaInput);
           }}
-          className="mt-3"
+          className={turns.length > 0 ? "mt-5 border-t border-slate-100 pt-4" : "mt-3"}
         >
-          <div className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-slate-50/50 p-1.5 transition-shadow focus-within:border-[#D73948] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#D73948]/15 sm:flex-row sm:items-end">
+          <div className="flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50/50 p-2 transition-shadow focus-within:border-[#D73948] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#D73948]/15 sm:flex-row sm:items-end">
             <textarea
-              rows={2}
+              rows={turns.length > 0 ? 1 : 2}
               value={ideaInput}
               onChange={(e) => setIdeaInput(e.target.value)}
-              placeholder="ایده یا قطعه‌ات رو کوتاه توضیح بده تا مسیر ساخت و منتور مناسب رو پیشنهاد بدیم..."
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  void sendPrompt(ideaInput);
+                }
+              }}
+              placeholder={
+                turns.length > 0
+                  ? "سوال بعدی یا جزئیات بیشتر (تیراژ، جنس، شهر)..."
+                  : "ایده یا قطعه‌ات رو کوتاه توضیح بده تا مسیر ساخت، کارگاه و منتور مناسب رو پیشنهاد بدیم..."
+              }
               aria-label="توضیح ایده یا قطعه مورد نظر برای ساخت"
               className="w-full flex-1 resize-none bg-transparent px-2.5 py-1.5 text-sm leading-6 text-slate-900 placeholder:text-slate-400 focus:outline-none"
             />
             <div className="flex shrink-0 items-center justify-end gap-1.5">
-              {guidance && (
+              {ideaInput && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setIdeaInput("");
-                    setGuidance(null);
-                  }}
-                  aria-label="پاک کردن"
+                  onClick={() => setIdeaInput("")}
+                  aria-label="پاک کردن متن"
                   className="rounded-md p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                 >
                   <X className="h-4 w-4" />
@@ -131,56 +383,30 @@ function MentorsPageContent() {
               )}
               <button
                 type="submit"
-                disabled={!ideaInput.trim()}
-                className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#D73948] px-4 text-xs font-bold text-white transition-colors hover:bg-[#BE2B39] disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={!ideaInput.trim() || isSending}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#D73948] px-4 text-xs font-bold text-white transition-colors hover:bg-[#BE2B39] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <span>پیشنهاد مسیر</span>
+                <span>بپرس</span>
                 <ArrowLeft className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
 
-          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-            {EXAMPLE_IDEAS.map((example) => (
-              <button
-                key={example}
-                type="button"
-                onClick={() => handleAnalyze(example)}
-                className="rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600 transition-colors hover:bg-[#FEF2F3] hover:text-[#D73948]"
-              >
-                {example}
-              </button>
-            ))}
-          </div>
-        </form>
-
-        {/* Compact AI Result */}
-        {guidance && (
-          <div className="mt-4 border-t border-slate-100 pt-4">
-            <div className="flex items-start gap-2 text-xs leading-6 text-slate-600">
-              {guidance.mode === "vague" ? (
-                <AlertCircle className="mt-1 h-4 w-4 shrink-0 text-amber-600" />
-              ) : (
-                <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-600" />
-              )}
-              <p>{guidance.summaryFa}</p>
-            </div>
-
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              {guidance.steps.map((step, idx) => (
-                <Link
-                  key={step.titleFa}
-                  href={`/workshops?method=${step.methodId}`}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 transition-colors hover:border-[#D73948]/50 hover:bg-[#FEF2F3] hover:text-[#D73948]"
+          {turns.length === 0 && (
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+              {EXAMPLE_IDEAS.map((example) => (
+                <button
+                  key={example}
+                  type="button"
+                  onClick={() => void sendPrompt(example)}
+                  className="rounded-md bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600 transition-colors hover:bg-[#FEF2F3] hover:text-[#D73948]"
                 >
-                  <span className="text-[#D73948]">{toPersianDigits(idx + 1)}.</span>
-                  <span>{methodTitle(step.methodId)}</span>
-                  <ArrowLeft className="h-3 w-3 opacity-60" />
-                </Link>
+                  {example}
+                </button>
               ))}
             </div>
-          </div>
-        )}
+          )}
+        </form>
       </section>
 
       {/* Mentors Directory */}
