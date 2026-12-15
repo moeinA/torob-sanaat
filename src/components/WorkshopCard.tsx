@@ -20,7 +20,7 @@ import {
   MANUFACTURING_METHODS,
   toPersianDigits,
 } from "@/lib/taxonomy";
-import type { CapacityStatus, Workshop } from "@/lib/workshops";
+import { cityGroupOf, type CapacityStatus, type Workshop } from "@/lib/workshops";
 
 const CAPACITY_META: Record<CapacityStatus, { labelFa: string; dotClass: string }> = {
   immediate: { labelFa: "ظرفیت آزاد", dotClass: "bg-emerald-600" },
@@ -39,6 +39,7 @@ export function WorkshopCard({ ws }: { ws: Workshop }) {
 
   const capacity = ws.capacity ? CAPACITY_META[ws.capacity] : null;
   const zone = INDUSTRIAL_ZONES.find((z) => z.id === ws.zoneId);
+  const cityLabel = cityGroupOf(ws.zoneId);
 
   useEffect(() => {
     if (!open) return;
@@ -109,8 +110,12 @@ export function WorkshopCard({ ws }: { ws: Workshop }) {
           )}
         </div>
 
-        {/* Methods */}
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        {/* City + Methods */}
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-1 rounded-md border border-rose-200/70 bg-[#FEF2F3] px-2 py-0.5 text-xs font-semibold text-[#B42332]">
+            <MapPin aria-hidden="true" className="h-3 w-3 shrink-0" />
+            <span>{cityLabel}</span>
+          </span>
           {ws.methods.map((m) => (
             <span
               key={m}

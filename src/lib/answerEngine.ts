@@ -107,6 +107,16 @@ export function rankWorkshopsForAnswer(
     return { ws, score };
   });
 
+  if (intent.detectedZoneId) {
+    const sameZone = scored
+      .filter((item) => item.ws.zoneId === intent.detectedZoneId)
+      .sort((a, b) => b.score - a.score)
+      .map((item) => item.ws);
+    if (sameZone.length > 0) {
+      return sameZone.slice(0, 6);
+    }
+  }
+
   const matched = scored
     .filter((item) => item.score >= 2)
     .sort((a, b) => b.score - a.score)
@@ -408,15 +418,9 @@ export async function fetchLlmAnswerTurn(
         : (data.workshopIds ?? [])
             .map((id) => DEMO_WORKSHOPS.find((w) => w.id === id))
             .filter((w): w is Workshop => Boolean(w));
+    // Trust the LLM's grounded D1 workshop selection directly — never pad with unrelated cities
     const workshops =
-      llmWorkshops.length > 0
-        ? [
-            ...llmWorkshops,
-            ...fallback.workshops.filter(
-              (fb) => !llmWorkshops.some((w) => w.id === fb.id)
-            ),
-          ].slice(0, 3)
-        : fallback.workshops;
+      llmWorkshops.length > 0 ? llmWorkshops.slice(0, 3) : fallback.workshops;
 
     const llmZones = (data.zoneIds ?? [])
       .map((id) => INDUSTRIAL_ZONES.find((z) => z.id === id))
