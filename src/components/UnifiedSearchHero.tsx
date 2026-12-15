@@ -528,6 +528,32 @@ export function UnifiedSearchHero() {
             </div>
           </div>
 
+          {/* Top Close Bar for Expanded Chat */}
+          {isChatOpen && (
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-100 py-3">
+              <div className="flex items-center gap-2">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FEF2F3] text-[#D73948]">
+                  <Sparkles className="h-3.5 w-3.5" />
+                </span>
+                <span className="text-xs font-bold text-slate-800 sm:text-sm">
+                  پاسخ هوشمند ترب‌صنعت
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setTurns([]);
+                  setQuery("");
+                }}
+                aria-label="بستن گفتگو"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+              >
+                <X className="h-3.5 w-3.5" />
+                <span>بستن</span>
+              </button>
+            </div>
+          )}
+
           {/* Internally scrollable Chat Thread (keeps hero height fixed while typing/expanding) */}
           <div
             className={`grid min-h-0 transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
@@ -663,7 +689,7 @@ export function UnifiedSearchHero() {
                     href="/workshops"
                     className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:border-[#D73948]/50 hover:bg-[#FEF2F3] hover:text-[#D73948]"
                   >
-                    <Factory className="h-4 w-4 text-slate-500" />
+                    <Factory className="h-4 w-4 text-[#D73948]" />
                     <span>مشاهده همه کارگاه‌ها</span>
                   </Link>
                 </div>
