@@ -13,7 +13,12 @@ import {
 import { MANUFACTURING_METHODS, toPersianDigits } from "@/lib/taxonomy";
 import { formatToman } from "@/lib/mentors";
 import { DEMO_WORKSHOPS } from "@/lib/workshops";
-import { generateAnswerTurn, type ChatTurnData } from "@/lib/answerEngine";
+import {
+  createPendingTurn,
+  fetchLlmAnswerTurn,
+  type ChatHistoryMessage,
+  type ChatTurnData,
+} from "@/lib/answerEngine";
 import { WorkshopCard } from "@/components/WorkshopCard";
 
 function methodTitle(id: string): string {
@@ -36,14 +41,23 @@ function ChatTurnView({
   isLatest: boolean;
 }) {
   const [phase, setPhase] = useState<"thinking" | "typing" | "done">(() =>
-    isLatest ? "thinking" : "done"
+    turn.status === "loading" ? "thinking" : isLatest ? "typing" : "done"
   );
   const [typedLen, setTypedLen] = useState(() =>
-    isLatest ? 0 : turn.answerText.length
+    turn.status === "loading" || isLatest ? 0 : turn.answerText.length
   );
-  const [cardsRevealed, setCardsRevealed] = useState(!isLatest);
+  const [cardsRevealed, setCardsRevealed] = useState(
+    turn.status === "ready" && !isLatest
+  );
 
   useEffect(() => {
+    if (turn.status === "loading") {
+      setPhase("thinking");
+      setTypedLen(0);
+      setCardsRevealed(false);
+      return;
+    }
+
     if (!isLatest) {
       setPhase("done");
       setTypedLen(turn.answerText.length);
@@ -62,17 +76,11 @@ function ChatTurnView({
       return;
     }
 
-    setPhase("thinking");
+    setPhase("typing");
     setTypedLen(0);
-    setCardsRevealed(false);
-
-    const thinkTimer = window.setTimeout(() => {
-      setPhase("typing");
-      window.setTimeout(() => setCardsRevealed(true), 120);
-    }, 780);
-
-    return () => window.clearTimeout(thinkTimer);
-  }, [turn.id, turn.answerText, isLatest]);
+    const revealTimer = window.setTimeout(() => setCardsRevealed(true), 120);
+    return () => window.clearTimeout(revealTimer);
+  }, [turn.id, turn.status, turn.answerText, isLatest]);
 
   useEffect(() => {
     if (phase !== "typing") return;
@@ -386,12 +394,27 @@ export function UnifiedSearchHero() {
 
   const typedPlaceholder = TYPEWRITER_PHRASES[phraseIndex].slice(0, charIndex);
 
-  function sendPrompt(raw: string) {
+  const isSending = turns.some((t) => t.status === "loading");
+
+  async function sendPrompt(raw: string) {
     const trimmed = raw.trim();
-    if (!trimmed) return;
-    const nextTurn = generateAnswerTurn(trimmed);
-    setTurns((prev) => [...prev, nextTurn]);
+    if (!trimmed || isSending) return;
+
+    const history: ChatHistoryMessage[] = turns
+      .filter((t) => t.status === "ready")
+      .flatMap((t) => [
+        { role: "user" as const, content: t.query },
+        { role: "assistant" as const, content: t.answerText },
+      ]);
+
+    const pending = createPendingTurn(trimmed);
+    setTurns((prev) => [...prev, pending]);
     setQuery("");
+
+    const resolved = await fetchLlmAnswerTurn(trimmed, history, pending.id);
+    setTurns((prev) =>
+      prev.map((item) => (item.id === pending.id ? resolved : item))
+    );
   }
 
   function handleSubmit(e: React.FormEvent) {

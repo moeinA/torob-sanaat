@@ -7,6 +7,11 @@ export default defineConfig({
     assets: {
       htmlHandling: "auto-trailing-slash",
       notFoundHandling: "404-page",
+      runWorkerFirst: ["/api/*"],
+    },
+    env: {
+      AI: { type: "ai" },
+      ASSETS: { type: "assets" },
     },
   },
 });

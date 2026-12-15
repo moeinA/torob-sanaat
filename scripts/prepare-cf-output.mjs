@@ -1,7 +1,9 @@
+import fs from "node:fs/promises";
 import path from "node:path";
 import { loadAndParseConfig } from "@cloudflare/config";
 import {
   cleanBuildOutputDir,
+  getWorkerBundleDir,
   writeAssets,
   writeRootConfig,
   writeWorkerConfig,
@@ -25,10 +27,30 @@ if (!worker) {
 
 await cleanBuildOutputDir(root);
 await writeRootConfig(root, { accountId, complianceRegion }, buildContext);
-await writeWorkerConfig({ root, config: worker });
+
+// Copy Worker ESM entrypoint into the Cloudflare build output bundle directory
+const bundleDir = getWorkerBundleDir(root);
+await fs.mkdir(bundleDir, { recursive: true });
+await fs.copyFile(
+  path.join(root, "worker", "index.mjs"),
+  path.join(bundleDir, "index.mjs")
+);
+
+await writeWorkerConfig({
+  root,
+  config: worker,
+  manifest: {
+    type: "complete",
+    mainModule: "index.mjs",
+    modules: {
+      "index.mjs": { type: "esm" },
+    },
+  },
+});
+
 await writeAssets({
   root,
   sourceDirectory: path.join(root, "out"),
 });
 
-console.log("Prepared Cloudflare Workers static assets output at .cloudflare/output/");
+console.log("Prepared Cloudflare Workers + AI API + static assets output at .cloudflare/output/");

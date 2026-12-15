@@ -207,6 +207,7 @@ export type AnswerResultKind = "workshops" | "zones" | "mentors";
 export interface ChatTurnData {
   id: string;
   query: string;
+  status: "loading" | "ready";
   resultKind: AnswerResultKind;
   answerText: string;
   workshops: Workshop[];
@@ -216,7 +217,27 @@ export interface ChatTurnData {
   seeAllHref: string;
 }
 
-export function generateAnswerTurn(query: string): ChatTurnData {
+export interface ChatHistoryMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export function createPendingTurn(query: string): ChatTurnData {
+  return {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    query,
+    status: "loading",
+    resultKind: "workshops",
+    answerText: "",
+    workshops: [],
+    zones: [],
+    mentors: [],
+    seeAllLabelFa: "مشاهده همه کارگاه‌ها",
+    seeAllHref: "/workshops",
+  };
+}
+
+export function generateAnswerTurn(query: string, existingId?: string): ChatTurnData {
   const normalized = normalizePersianText(query);
   const guidance = analyzeManufacturingIdea(query);
   const intent = detectLiveIntent(query, "auto");
@@ -273,8 +294,9 @@ export function generateAnswerTurn(query: string): ChatTurnData {
   }
 
   return {
-    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    id: existingId ?? `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     query,
+    status: "ready",
     resultKind,
     answerText,
     workshops,
@@ -283,4 +305,126 @@ export function generateAnswerTurn(query: string): ChatTurnData {
     seeAllLabelFa,
     seeAllHref,
   };
+}
+
+interface WorkerChatApiResponse {
+  ok?: boolean;
+  answerFa?: string;
+  resultKind?: AnswerResultKind;
+  methodIds?: string[];
+  zoneIds?: string[];
+  workshopIds?: string[];
+  mentorIds?: string[];
+}
+
+export async function fetchLlmAnswerTurn(
+  query: string,
+  history: ChatHistoryMessage[],
+  turnId: string
+): Promise<ChatTurnData> {
+  const fallback = generateAnswerTurn(query, turnId);
+
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 14000);
+
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        messages: [...history, { role: "user", content: query }],
+      }),
+      signal: controller.signal,
+    });
+
+    if (!res.ok) {
+      return fallback;
+    }
+
+    const data = (await res.json()) as WorkerChatApiResponse;
+    if (!data?.ok || !data.answerFa?.trim()) {
+      return fallback;
+    }
+
+    const validMethodIds = (data.methodIds ?? []).filter((id): id is MethodId =>
+      MANUFACTURING_METHODS.some((m) => m.id === id)
+    );
+
+    // Hydrate strictly from our verified local catalog so the LLM can never hallucinate cards
+    const llmWorkshops = (data.workshopIds ?? [])
+      .map((id) => DEMO_WORKSHOPS.find((w) => w.id === id))
+      .filter((w): w is Workshop => Boolean(w));
+    const workshops =
+      llmWorkshops.length > 0
+        ? [
+            ...llmWorkshops,
+            ...fallback.workshops.filter(
+              (fb) => !llmWorkshops.some((w) => w.id === fb.id)
+            ),
+          ].slice(0, 3)
+        : fallback.workshops;
+
+    const llmZones = (data.zoneIds ?? [])
+      .map((id) => INDUSTRIAL_ZONES.find((z) => z.id === id))
+      .filter((z): z is IndustrialZoneMeta => Boolean(z));
+    const zones =
+      llmZones.length > 0
+        ? [
+            ...llmZones,
+            ...fallback.zones.filter((fb) => !llmZones.some((z) => z.id === fb.id)),
+          ].slice(0, 3)
+        : fallback.zones;
+
+    const llmMentors = (data.mentorIds ?? [])
+      .map((id) => DEMO_MENTORS.find((m) => m.id === id))
+      .filter((m): m is Mentor => Boolean(m));
+    const mentors =
+      llmMentors.length > 0
+        ? [
+            ...llmMentors,
+            ...fallback.mentors.filter(
+              (fb) => !llmMentors.some((m) => m.id === fb.id)
+            ),
+          ].slice(0, 3)
+        : fallback.mentors;
+
+    const resultKind: AnswerResultKind =
+      data.resultKind === "zones" ||
+      data.resultKind === "mentors" ||
+      data.resultKind === "workshops"
+        ? data.resultKind
+        : fallback.resultKind;
+
+    const params = new URLSearchParams();
+    if (validMethodIds[0]) params.set("method", validMethodIds[0]);
+    if (llmZones[0]) params.set("zone", llmZones[0].id);
+    if (query.trim()) params.set("q", query.trim());
+
+    let seeAllLabelFa = "مشاهده همه کارگاه‌ها";
+    let seeAllHref = `/workshops?${params.toString()}`;
+    if (resultKind === "mentors") {
+      seeAllLabelFa = "مشاهده همه منتورها";
+      seeAllHref = `/mentors?q=${encodeURIComponent(query.trim())}`;
+    } else if (resultKind === "zones") {
+      seeAllLabelFa = "مشاهده همه کارگاه‌ها";
+      seeAllHref = "/workshops";
+    }
+
+    return {
+      id: turnId,
+      query,
+      status: "ready",
+      resultKind,
+      answerText: data.answerFa.trim(),
+      workshops,
+      zones,
+      mentors,
+      seeAllLabelFa,
+      seeAllHref,
+    };
+  } catch {
+    return fallback;
+  } finally {
+    window.clearTimeout(timeout);
+  }
 }
