@@ -42,14 +42,11 @@ export function Footer() {
           </div>
 
           <div className="flex flex-wrap items-center gap-4">
-            <Link href="/search" className="hover:text-slate-900">
+            <Link href="/workshops" className="hover:text-slate-900">
               کارگاه‌ها
             </Link>
-            <Link href="/advisor" className="hover:text-slate-900">
-              مشاور هوشمند
-            </Link>
             <Link href="/mentors" className="hover:text-slate-900">
-              منتورها
+              مشاور هوشمند و منتورها
             </Link>
             <Link href="/pipeline" className="hover:text-slate-900">
               پشت‌صحنه داده

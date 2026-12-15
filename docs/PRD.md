@@ -45,6 +45,19 @@ Picking the wrong process or contacting mismatched shops leads to:
 - **Repeated DFM rejections:** Sending drawings to workshops whose machines lack the required tolerance or bed size.
 - **Broker markups:** Relying on middlemen simply because direct workshop discovery is too painful.
 
+### 2.5 Competitive Landscape in Iran & TorobSanaat's White Space
+Adjacent platforms already validate real demand for online manufacturing services in Iran, but the market is fragmented into three disconnected buckets:
+
+| Category | Iranian Examples | Model | Gap vs. TorobSanaat |
+| :--- | :--- | :--- | :--- |
+| **Managed Online CNC Portals (Xometry-style)** | **WiserCam** (`wisercam.com`), **3Nezam** (`3nezam.com`), **Pakilon** (`pakilon.com`) | Upload a 3D CAD file (`STEP`/`IGES`/`SLDPRT`) for automated quoting and managed fulfillment | Closed brokers that assume the buyer **already knows the method and has a finished CAD file**; no direct search/comparison across workshops, machines, or industrial zones |
+| **B2B Tender & Virtual Exhibition Portals** | **Pakilancer** (`pakilancer.com`), **Shamsta** (`shamsta.com`), **SanatCom** (`sanatcom.com`) | Project-bidding marketplaces with escrow or enterprise B2B procurement directories | Built for slow tender/procurement workflows rather than fast Torob-style search and instant capability filtering |
+| **Unstructured Classifieds** | **Divar**, **Sheypoor**, **Iran-Tejarat** (`iran-tejarat.com`) | Free-text workshop listings mixed into general service ads | Messy, unnormalized text with no structured machine specs (axes, laser kW, tonnage, MOQ) or manufacturing taxonomy |
+
+**Bottom Line:** The market is clearly real (startups like WiserCam and Pakilancer validate demand), but it is split between **messy classifieds (Divar)** and **closed CAD-only brokers (WiserCam)**. Nobody owns:
+1. **Normalized, Torob-style search** across workshops, machines, methods, and industrial zones.
+2. **The pre-CAD gap** — helping someone who only has an idea or rough requirement figure out *how* to make it (AI guidance + paid industrial mentors) and then connecting them directly to the right workshops.
+
 ---
 
 ## 3. Target Personas & Jobs-to-be-Done (JTBD)

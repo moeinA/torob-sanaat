@@ -1,94 +1,141 @@
 import Link from "next/link";
-import {
-  ArrowLeft,
-  Cog,
-  Flame,
-  Layers,
-  Package,
-  Printer,
-  Scissors,
-  Sparkles,
-  Zap,
-} from "lucide-react";
-import {
-  MANUFACTURING_METHODS,
-  type ManufacturingMethodMeta,
-} from "@/lib/taxonomy";
+import { ArrowLeft } from "lucide-react";
+import { MANUFACTURING_METHODS, type MethodId } from "@/lib/taxonomy";
 
-function MethodIcon({ icon }: { icon: ManufacturingMethodMeta["icon"] }) {
-  const cls = "h-5 w-5 text-[#D73948]";
-  switch (icon) {
-    case "cnc":
-      return <Cog className={cls} />;
-    case "laser":
-      return <Zap className={cls} />;
-    case "sheet":
-      return <Layers className={cls} />;
-    case "injection":
-      return <Package className={cls} />;
-    case "print3d":
-      return <Printer className={cls} />;
-    case "casting":
-      return <Flame className={cls} />;
-    case "finishing":
-      return <Sparkles className={cls} />;
-    case "wireedm":
-      return <Scissors className={cls} />;
-  }
+interface MethodVisual {
+  src: string;
+  fullBleed?: boolean;
 }
 
+const METHOD_VISUALS: Record<MethodId, MethodVisual> = {
+  cnc_machining: {
+    src: "/images/methods/cnc_machining.jpg?v=2",
+    fullBleed: true,
+  },
+  tube_bending: {
+    src: "/images/methods/tube_bending.jpg",
+  },
+  laser_cutting: {
+    src: "/images/methods/laser_cutting.jpg",
+  },
+  sheet_metal: {
+    src: "/images/methods/sheet_metal.jpg",
+  },
+  injection_molding: {
+    src: "/images/methods/injection_molding.jpg",
+  },
+  "3d_printing": {
+    src: "/images/methods/3d_printing.jpg",
+  },
+  casting: {
+    src: "/images/methods/casting.jpg",
+  },
+  surface_finishing: {
+    src: "/images/methods/surface_finishing.jpg",
+  },
+  wire_edm_mold: {
+    src: "/images/methods/wire_edm_mold.jpg",
+  },
+};
+
 export function MethodsGrid() {
+  // Split 9 methods into 2 horizontal expanding rows (5 + 4) so all fit in 1 viewport
+  const topRow = MANUFACTURING_METHODS.slice(0, 5);
+  const bottomRow = MANUFACTURING_METHODS.slice(5);
+  const rows = [topRow, bottomRow];
+
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-bold text-slate-900 sm:text-xl">
-            جستجو بر اساس روش تولید و ماشین‌آلات
-          </h2>
-          <p className="mt-1 text-xs text-slate-600 sm:text-sm">
-            ۸ حوزه اصلی ساخت صنعتی برای پیدا کردن کارگاه‌های هم‌رده و مقایسه مشخصات
-            دستگاه‌ها
-          </p>
-        </div>
-        <Link
-          href="/search"
-          className="inline-flex items-center gap-1 text-xs font-semibold text-[#D73948] hover:underline sm:text-sm"
-        >
-          <span>مشاهده همه کارگاه‌ها</span>
-          <ArrowLeft className="h-3.5 w-3.5" />
-        </Link>
-      </div>
-
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-        {MANUFACTURING_METHODS.map((method) => (
+    <section className="bg-[#0B162C] py-8 sm:py-10">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-extrabold tracking-tight text-white sm:text-xl">
+              جستجو بر اساس روش تولید و ماشین‌آلات
+            </h2>
+            <p className="mt-1 text-xs text-slate-300/80">
+              ۹ حوزه اصلی ساخت صنعتی برای پیدا کردن کارگاه‌های هم‌رده و مقایسه مشخصات دستگاه‌ها
+            </p>
+          </div>
           <Link
-            key={method.id}
-            href={`/search?method=${method.id}`}
-            className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-[#D73948]/50 hover:shadow-sm"
+            href="/workshops"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:border-[#D73948] hover:bg-[#D73948]"
           >
-            <div>
-              <div className="mb-3 flex items-center justify-between">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-rose-100 bg-[#FEF2F3]">
-                  <MethodIcon icon={method.icon} />
-                </span>
-                <ArrowLeft className="h-4 w-4 text-slate-300 transition-transform group-hover:-translate-x-1 group-hover:text-[#D73948]" />
-              </div>
-
-              <h3 className="text-sm font-bold text-slate-900 sm:text-base">
-                {method.titleFa}
-              </h3>
-              <p className="mt-1.5 text-xs leading-5 text-slate-600">
-                {method.shortDescFa}
-              </p>
-            </div>
-
-            <div className="mt-4 border-t border-slate-100 pt-2.5">
-              <span className="inline-block rounded-md bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-700 tnum">
-                {method.specTagFa}
-              </span>
-            </div>
+            <span>مشاهده همه کارگاه‌ها</span>
+            <ArrowLeft className="h-3.5 w-3.5" />
           </Link>
-        ))}
+        </div>
+
+        <div className="space-y-3">
+          {rows.map((row, rowIdx) => (
+            <div
+              key={rowIdx}
+              className="flex flex-col gap-3 sm:grid sm:grid-cols-2 lg:flex lg:h-[215px] lg:flex-row"
+            >
+              {row.map((method) => {
+                const visual = METHOD_VISUALS[method.id];
+                const isFullBleed = Boolean(visual.fullBleed);
+
+                return (
+                  <Link
+                    key={method.id}
+                    href={`/workshops?method=${method.id}`}
+                    className="group relative isolate flex h-[185px] min-w-0 flex-col justify-between overflow-hidden rounded-2xl bg-white p-4 [clip-path:inset(0_round_1rem)] transition-[flex-grow,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:shadow-lg lg:h-full lg:flex-1 lg:hover:flex-[2.25]"
+                  >
+                    {/* Visual layer: pure white background matches white renders with zero hover seam */}
+                    {isFullBleed ? (
+                      <>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={visual.src}
+                          alt={method.titleFa}
+                          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 bg-gradient-to-l from-white via-white/88 to-white/15"
+                        />
+                      </>
+                    ) : (
+                      <div className="pointer-events-none absolute inset-y-0 left-0 flex w-[62%] items-end justify-start p-2">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={visual.src}
+                          alt={method.titleFa}
+                          className="h-[88%] w-full object-contain object-left-bottom"
+                        />
+                      </div>
+                    )}
+
+                    {/* Top-right text */}
+                    <div className="relative z-10 max-w-[78%] lg:max-w-[72%]">
+                      <h3 className="text-sm font-extrabold leading-snug text-slate-950">
+                        {method.titleFa}
+                      </h3>
+                      <p
+                        className={`mt-1 text-[11px] font-medium tnum ${
+                          isFullBleed ? "text-slate-700" : "text-slate-500"
+                        }`}
+                      >
+                        {method.specTagFa}
+                      </p>
+                      <p className="mt-2 hidden line-clamp-2 text-xs leading-5 text-slate-600 opacity-0 transition-opacity duration-300 group-hover:opacity-100 lg:block">
+                        {method.shortDescFa}
+                      </p>
+                    </div>
+
+                    {/* Bottom-right subtle CTA */}
+                    <div className="relative z-10 flex items-center gap-1 text-xs font-bold text-slate-400 transition-colors group-hover:text-[#D73948]">
+                      <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-300 group-hover:max-w-[120px] group-hover:opacity-100">
+                        مشاهده کارگاه‌ها
+                      </span>
+                      <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

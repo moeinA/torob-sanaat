@@ -6,7 +6,8 @@ export type MethodId =
   | "3d_printing"
   | "casting"
   | "surface_finishing"
-  | "wire_edm_mold";
+  | "wire_edm_mold"
+  | "tube_bending";
 
 export type UnifiedSearchMode = "auto" | "workshops" | "mentors";
 
@@ -23,7 +24,8 @@ export interface ManufacturingMethodMeta {
     | "print3d"
     | "casting"
     | "finishing"
-    | "wireedm";
+    | "wireedm"
+    | "tube";
 }
 
 export interface IndustrialZoneMeta {
@@ -31,6 +33,9 @@ export interface IndustrialZoneMeta {
   nameFa: string;
   cityFa: string;
   focusFa: string;
+  accessFa: string;
+  lat: number;
+  lng: number;
 }
 
 export interface ExampleQueryItem {
@@ -115,6 +120,13 @@ export const MANUFACTURING_METHODS: ManufacturingMethodMeta[] = [
     specTagFa: "وایرکات دقیق • فولادهای ابزار SPK/H13",
     icon: "wireedm",
   },
+  {
+    id: "tube_bending",
+    titleFa: "خمکاری لوله و پروفیل",
+    shortDescFa: "خمکاری CNC لوله، پروفیل، مارپیچ و نورد قوسی فلزات",
+    specTagFa: "لوله ۶ تا ۱۱۰ میل • خم سرد و CNC",
+    icon: "tube",
+  },
 ];
 
 export const INDUSTRIAL_ZONES: IndustrialZoneMeta[] = [
@@ -123,48 +135,72 @@ export const INDUSTRIAL_ZONES: IndustrialZoneMeta[] = [
     nameFa: "شهرک صنعتی شمس‌آباد",
     cityFa: "تهران (جنوب)",
     focusFa: "CNC دقیق، ورق‌کاری، قالب‌سازی و تزریق",
+    accessFa: "اتوبان تهران–قم، کیلومتر ۴۰، نرسیده به حسن‌آباد فشافویه",
+    lat: 35.3375,
+    lng: 51.2367,
   },
   {
     id: "abbasabad",
     nameFa: "شهرک صنعتی عباس‌آباد",
     cityFa: "تهران (شرق)",
     focusFa: "تزریق پلاستیک، رنگ پودری، برش لیزر و بسته‌بندی",
+    accessFa: "جاده خاوران، کیلومتر ۳۵، روبه‌روی شریف‌آباد پاکدشت",
+    lat: 35.5358,
+    lng: 51.6761,
   },
   {
     id: "chahardangeh",
     nameFa: "شهرک صنعتی چهاردانگه",
     cityFa: "تهران (جنوب‌غرب)",
     focusFa: "تراشکاری، جوشکاری، قطعات ماشین‌آلات",
+    accessFa: "اتوبان آیت‌الله سعیدی، شهرک صنعتی چهاردانگه",
+    lat: 35.6033,
+    lng: 51.3122,
   },
   {
     id: "shadabad",
     nameFa: "شادآباد و بازار آهن",
     cityFa: "تهران (غرب)",
     focusFa: "برش لیزر ورق، خمکاری و مقاطع فلزی",
+    accessFa: "غرب تهران، بزرگراه فتح، بازار آهن شادآباد",
+    lat: 35.6683,
+    lng: 51.2981,
   },
   {
     id: "khavaran",
     nameFa: "شهرک صنعتی خاوران",
     cityFa: "تهران (جنوب‌شرق)",
     focusFa: "ریخته‌گری، آبکاری، قطعات خودرو",
+    accessFa: "جاده خاوران، بعد از سه‌راه سیمان، شهرک صنعتی خاوران",
+    lat: 35.5882,
+    lng: 51.5517,
   },
   {
     id: "karaj",
     nameFa: "کمال‌شهر و سیمین‌دشت",
     cityFa: "البرز / کرج",
     focusFa: "ماشین‌کاری CNC، قطعات پلیمری و قالب‌سازی",
+    accessFa: "اتوبان کرج–قزوین، کمال‌شهر و منطقه صنعتی سیمین‌دشت",
+    lat: 35.8625,
+    lng: 50.8706,
   },
   {
     id: "isfahan",
     nameFa: "شهرک صنعتی جی و امیرکبیر",
     cityFa: "اصفهان",
     focusFa: "ریخته‌گری صنعتی، ماشین‌کاری سنگین و لیزر",
+    accessFa: "شرق اصفهان، بزرگراه فرودگاه، شهرک صنعتی جی",
+    lat: 32.6686,
+    lng: 51.7875,
   },
   {
     id: "tabriz",
     nameFa: "شهرک صنعتی شهید سلیمی",
     cityFa: "تبریز",
     focusFa: "قطعات خودرو، تراشکاری دقیق و قالب‌سازی",
+    accessFa: "کیلومتر ۳۵ جاده تبریز–آذرشهر، شهرک صنعتی شهید سلیمی",
+    lat: 37.8264,
+    lng: 45.9736,
   },
 ];
 
@@ -265,6 +301,11 @@ const METHOD_KEYWORDS: Array<{ id: MethodId; labelFa: string; patterns: RegExp[]
     id: "wire_edm_mold",
     labelFa: "وایرکات و قالب‌سازی",
     patterns: [/وایرکات/, /وایر کات/, /اسپارک/, /قالب ساز/, /قالبسازی/, /قالب/],
+  },
+  {
+    id: "tube_bending",
+    labelFa: "خمکاری لوله و پروفیل",
+    patterns: [/خمکاری لوله/, /خم لوله/, /لوله/, /نورد/, /پروفیل/],
   },
 ];
 

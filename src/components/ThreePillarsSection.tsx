@@ -3,7 +3,7 @@ import { ArrowLeft, SearchCheck, Sparkles, UserCheck } from "lucide-react";
 
 const PILLARS = [
   {
-    href: "/search",
+    href: "/workshops",
     ctaFa: "شروع جستجوی کارگاه",
     titleFa: "۱. جستجو و مقایسه کارگاه‌های هم‌رده",
     descFa:
@@ -12,7 +12,7 @@ const PILLARS = [
     icon: "search" as const,
   },
   {
-    href: "/advisor",
+    href: "/mentors",
     ctaFa: "مشورت با راهنمای هوشمند",
     titleFa: "۲. مشاور هوشمند ساخت (ایده مشخص یا کلی)",
     descFa:
@@ -47,7 +47,7 @@ export function ThreePillarsSection() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {PILLARS.map((pillar) => (
           <div
-            key={pillar.href}
+            key={pillar.titleFa}
             className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5"
           >
             <div>

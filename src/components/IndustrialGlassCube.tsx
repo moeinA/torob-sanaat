@@ -1,416 +1,409 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
-function createIndustrialRoughnessTexture(): THREE.CanvasTexture {
-  const size = 256;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext("2d");
+// Finalized arrangement (from /studio) — shape stays exactly the same.
+const BLADE_COUNT = 21;
+const BLADE_LENGTH = 1.6;
+const BLADE_WIDTH = 0.75;
+const BLADE_THICKNESS = 0.12;
+const BLADE_BEVEL = 0.018;
+const RING_RADIUS = 2.25;
+// Keeps the ring's overall footprint the same as the original 1.75 radius layout.
+const FOOTPRINT_COMPENSATION = (1.75 + BLADE_LENGTH / 2) / (RING_RADIUS + BLADE_LENGTH / 2);
+const BLADE_TWIST_DEG = 12;
+const BLADE_PITCH_DEG = 34;
 
-  if (ctx) {
-    ctx.fillStyle = "rgb(20, 20, 20)";
-    ctx.fillRect(0, 0, size, size);
+const TILT_X_DEG = 18;
+const TILT_Y_DEG = 6;
+const CAMERA_FOV_DEG = 34;
+const CAMERA_Z = 10.5;
+const SPIN_RAD_PER_SEC = 0.15;
 
-    // Subtle machined micro-grain so surfaces feel slightly raw and industrial
-    const imgData = ctx.getImageData(0, 0, size, size);
-    const data = imgData.data;
-    let seed = 1337;
-    const rand = () => {
-      seed = (seed * 16807) % 2147483647;
-      return (seed - 1) / 2147483646;
-    };
-
-    for (let i = 0; i < data.length; i += 4) {
-      const grain = 16 + Math.floor(rand() * 28);
-      data[i] = grain;
-      data[i + 1] = grain;
-      data[i + 2] = grain;
-      data[i + 3] = 255;
-    }
-    ctx.putImageData(imgData, 0, 0);
-
-    // Faint brushed machining lines
-    ctx.strokeStyle = "rgba(55, 55, 55, 0.25)";
-    ctx.lineWidth = 1;
-    for (let y = 0; y < size; y += 6) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(size, y);
-      ctx.stroke();
-    }
-  }
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(2, 2);
-  return texture;
+function deg2rad(deg: number): number {
+  return (deg * Math.PI) / 180;
 }
 
-function createRefractionBackdropTexture(): THREE.CanvasTexture {
-  const width = 1024;
-  const height = 1024;
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d");
+const VERTEX_SHADER = /* glsl */ `
+  varying vec3 vWorldPos;
+  varying vec3 vWorldNormal;
+  varying vec3 vLocalNormal;
+  varying vec3 vLocalPos;
+  varying vec3 vAxisX;
+  varying vec3 vAxisY;
+  varying vec3 vAxisZ;
 
-  if (ctx) {
-    ctx.clearRect(0, 0, width, height);
+  void main() {
+    #ifdef USE_INSTANCING
+      mat4 worldMat = modelMatrix * instanceMatrix;
+    #else
+      mat4 worldMat = modelMatrix;
+    #endif
 
-    // Bold dark slate and Torob crimson industrial graphic behind the glass cube
-    // so thick glass bevels bend and refract strong high-contrast shapes.
-    ctx.save();
-    ctx.translate(width / 2, height / 2);
+    mat3 m = mat3(worldMat);
+    vAxisX = normalize(m[0]);
+    vAxisY = normalize(m[1]);
+    vAxisZ = normalize(m[2]);
 
-    // Subtle precision coordinate grid lines
-    ctx.strokeStyle = "rgba(15, 23, 42, 0.08)";
-    ctx.lineWidth = 2;
-    for (let offset = -240; offset <= 240; offset += 80) {
-      ctx.beginPath();
-      ctx.moveTo(offset, -280);
-      ctx.lineTo(offset, 280);
-      ctx.stroke();
+    vec4 worldPosition = worldMat * vec4(position, 1.0);
+    vWorldPos = worldPosition.xyz;
+    vWorldNormal = normalize(m * normal);
+    vLocalNormal = normal;
+    vLocalPos = position;
 
-      ctx.beginPath();
-      ctx.moveTo(-280, offset);
-      ctx.lineTo(280, offset);
-      ctx.stroke();
-    }
+    gl_Position = projectionMatrix * viewMatrix * worldPosition;
+  }
+`;
 
-    // Bold crimson industrial diagonal bar
-    ctx.fillStyle = "#D73948";
-    ctx.fillRect(-230, -84, 460, 56);
+// Shared GLSL: soft studio environment + optical lens normal.
+const SHARED_GLSL = /* glsl */ `
+  uniform vec3 uHalfSize;
 
-    // Bold charcoal structural bar
-    ctx.fillStyle = "#0F172A";
-    ctx.fillRect(-190, 20, 380, 44);
+  varying vec3 vWorldPos;
+  varying vec3 vWorldNormal;
+  varying vec3 vLocalNormal;
+  varying vec3 vLocalPos;
+  varying vec3 vAxisX;
+  varying vec3 vAxisY;
+  varying vec3 vAxisZ;
 
-    // Outlined industrial precision rectangle
-    ctx.strokeStyle = "#0F172A";
-    ctx.lineWidth = 5;
-    ctx.strokeRect(-140, -150, 280, 300);
-
-    // Corner registration crosshairs
-    ctx.strokeStyle = "#D73948";
-    ctx.lineWidth = 4;
-    const arm = 18;
-    const corners = [
-      [-180, -180],
-      [180, -180],
-      [-180, 180],
-      [180, 180],
-    ];
-    for (const [cx, cy] of corners) {
-      ctx.beginPath();
-      ctx.moveTo(cx - arm, cy);
-      ctx.lineTo(cx + arm, cy);
-      ctx.moveTo(cx, cy - arm);
-      ctx.lineTo(cx, cy + arm);
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    // Soft radial alpha mask so nothing looks like a harsh box on pure white
-    ctx.globalCompositeOperation = "destination-in";
-    const mask = ctx.createRadialGradient(
-      width / 2,
-      height / 2,
-      120,
-      width / 2,
-      height / 2,
-      440
-    );
-    mask.addColorStop(0, "rgba(0,0,0,1)");
-    mask.addColorStop(0.65, "rgba(0,0,0,0.85)");
-    mask.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = mask;
-    ctx.fillRect(0, 0, width, height);
+  float band(vec3 d, vec3 axis, float offset, float width) {
+    float x = (dot(d, normalize(axis)) - offset) / width;
+    return exp(-x * x);
   }
 
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
+  // Soft photographic studio, fixed in world space. Thin dark bands are what
+  // the spectral dispersion splits into the rainbow fringes of real thick glass.
+  vec3 sampleEnv(vec3 rawDir) {
+    vec3 d = normalize(rawDir);
 
-function createStudioEnvironment(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  pmrem.compileEquirectangularShader();
+    float up = d.y * 0.5 + 0.5;
+    vec3 col = mix(vec3(0.78, 0.79, 0.81), vec3(1.0), smoothstep(0.12, 0.82, up));
 
-  const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color("#f1f5f9");
+    // Soft bright softboxes
+    col += vec3(0.30) * pow(max(dot(d, normalize(vec3(-0.45, 0.75, 0.5))), 0.0), 10.0);
+    col += vec3(0.22) * pow(max(dot(d, normalize(vec3(0.7, 0.2, 0.65))), 0.0), 14.0);
 
-  const addPanel = (
-    color: string,
-    intensity: number,
-    w: number,
-    h: number,
-    pos: [number, number, number],
-    lookAt: [number, number, number] = [0, 0, 0]
-  ) => {
-    const geom = new THREE.PlaneGeometry(w, h);
-    const mat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(color).multiplyScalar(intensity),
-      side: THREE.DoubleSide,
-    });
-    const mesh = new THREE.Mesh(geom, mat);
-    mesh.position.set(...pos);
-    mesh.lookAt(...lookAt);
-    envScene.add(mesh);
-  };
+    // Thin dark studio flags / horizon lines
+    col *= 1.0 - 0.86 * band(d, vec3(0.25, 1.0, 0.15), -0.05, 0.085);
+    col *= 1.0 - 0.72 * band(d, vec3(1.0, -0.15, 0.3), 0.10, 0.06);
+    col *= 1.0 - 0.66 * band(d, vec3(-0.55, 0.35, -0.75), 0.0, 0.05);
+    col *= 1.0 - 0.55 * band(d, vec3(0.2, -0.6, 1.0), 0.45, 0.07);
 
-  // Bright neutral white studio softboxes
-  addPanel("#ffffff", 3.4, 14, 8, [0, 9, 4]);
-  addPanel("#ffffff", 2.8, 12, 10, [8, 3, 6]);
-  addPanel("#f8fafc", 2.2, 12, 10, [-8, -2, 6]);
+    // Cool violet & warm amber zones (iridescent feel)
+    col = mix(col, col * vec3(0.52, 0.50, 1.0),
+      0.42 * smoothstep(0.45, 0.95, dot(d, normalize(vec3(-0.7, -0.35, 0.6)))));
+    col = mix(col, col * vec3(1.0, 0.80, 0.42),
+      0.38 * smoothstep(0.50, 0.95, dot(d, normalize(vec3(0.55, 0.55, 0.62)))));
 
-  // Torob Crimson rim & bevel strips
-  addPanel("#ff2a3d", 5.2, 3.2, 14, [-6.5, 4, -2]);
-  addPanel("#d73948", 4.6, 12, 2.6, [3, -6.5, 1]);
-  addPanel("#ff5c6c", 3.5, 2.2, 12, [6.5, 5, -3]);
+    // Just a bit of Torob crimson (#D73948)
+    float red = smoothstep(0.66, 0.96, dot(d, normalize(vec3(0.78, -0.38, 0.5))));
+    col = mix(col, vec3(0.843, 0.224, 0.282), red * 0.72);
 
-  // Deep slate contrast flags to give glass crisp dark bevel outlines
-  addPanel("#090d16", 1.0, 4.5, 14, [-7.5, -1, 2]);
-  addPanel("#0f172a", 1.0, 14, 3.5, [0, -8, -3]);
-  addPanel("#0f172a", 1.0, 3.5, 14, [7.5, -2, 1]);
+    return clamp(col, 0.0, 1.0);
+  }
 
-  const target = pmrem.fromScene(envScene, 0.035);
-  pmrem.dispose();
+  // Optical-only lens curvature: the silhouette stays a sharp rectangular slab,
+  // but the faces and edges bend light like thick polished glass.
+  vec3 lensNormal(out vec3 flatN) {
+    vec3 ln = normalize(vLocalNormal);
+    vec3 p = clamp(vLocalPos / uHalfSize, -1.0, 1.0);
 
-  envScene.traverse((obj) => {
-    if (obj instanceof THREE.Mesh) {
-      obj.geometry.dispose();
-      if (Array.isArray(obj.material)) {
-        obj.material.forEach((m) => m.dispose());
+    vec3 bend = vec3(0.0);
+    bend += abs(ln.z) * vec3(p.x * 0.30, p.y * 0.66, 0.0);
+    bend += abs(ln.y) * vec3(p.x * 0.15, 0.0, p.z * 0.95);
+    bend += abs(ln.x) * vec3(0.0, p.y * 0.35, p.z * 0.95);
+    vec3 pn = normalize(ln + bend);
+
+    flatN = normalize(vWorldNormal);
+    vec3 N = normalize(pn.x * vAxisX + pn.y * vAxisY + pn.z * vAxisZ);
+
+    vec3 V = normalize(cameraPosition - vWorldPos);
+    float nv = dot(N, V);
+    if (nv < 0.03) {
+      N = normalize(N + V * (0.03 - nv));
+    }
+    return N;
+  }
+`;
+
+const GLASS_FRAGMENT_SHADER = /* glsl */ `
+  ${SHARED_GLSL}
+
+  const int SAMPLES = 7;
+
+  void main() {
+    vec3 V = normalize(cameraPosition - vWorldPos);
+    vec3 I = -V;
+    vec3 flatN;
+    vec3 N = lensNormal(flatN);
+
+    // Mirrored curvature for the back surface (biconvex lens approximation)
+    vec3 Nb = normalize(2.0 * dot(N, flatN) * flatN - N);
+
+    vec3 accum = vec3(0.0);
+    vec3 wsum = vec3(0.0);
+
+    for (int i = 0; i < SAMPLES; i++) {
+      float t = float(i) / float(SAMPLES - 1);
+      float ior = mix(1.40, 1.80, t);
+
+      // Spectral weights: low IOR -> red, mid -> green, high -> blue/violet
+      vec3 w = vec3(
+        max(0.0, 1.0 - abs(t - 0.0) * 2.0),
+        max(0.0, 1.0 - abs(t - 0.5) * 2.0),
+        max(0.0, 1.0 - abs(t - 1.0) * 2.0)
+      );
+      w.r += 0.25 * max(0.0, 1.0 - abs(t - 1.0) * 3.0); // violet tail
+
+      vec3 r1 = refract(I, N, 1.0 / ior);
+      vec3 r2 = refract(r1, Nb, ior);
+      vec3 s;
+      if (dot(r2, r2) < 0.0001) {
+        // Total internal reflection -> darker, richer internal bounce
+        s = sampleEnv(reflect(r1, Nb)) * 0.62;
       } else {
-        obj.material.dispose();
+        s = sampleEnv(r2);
       }
-    }
-  });
 
-  return target;
-}
+      accum += s * w;
+      wsum += w;
+    }
+
+    vec3 transmitted = accum / wsum;
+    vec3 reflected = sampleEnv(reflect(I, N));
+
+    float NdotV = clamp(dot(N, V), 0.0, 1.0);
+    float F = 0.04 + 0.96 * pow(1.0 - NdotV, 5.0);
+    vec3 col = mix(transmitted, reflected, clamp(F * 1.15, 0.0, 1.0));
+
+    // Saturation lift so dispersion reads like the reference glass
+    float lum = dot(col, vec3(0.299, 0.587, 0.114));
+    col = mix(vec3(lum), col, 1.55);
+    col = clamp(col * 1.06, 0.0, 1.0);
+
+    // Multiply onto the white hero (order-independent across overlapping slabs)
+    gl_FragColor = vec4(mix(vec3(1.0), col, 0.94), 1.0);
+  }
+`;
+
+const SPECULAR_FRAGMENT_SHADER = /* glsl */ `
+  ${SHARED_GLSL}
+
+  void main() {
+    vec3 V = normalize(cameraPosition - vWorldPos);
+    vec3 flatN;
+    vec3 N = lensNormal(flatN);
+
+    vec3 L1 = normalize(vec3(-0.45, 0.75, 0.5));
+    vec3 L2 = normalize(vec3(0.7, 0.2, 0.65));
+    vec3 L3 = normalize(vec3(0.1, -0.7, 0.7));
+
+    float s1 = pow(max(dot(N, normalize(L1 + V)), 0.0), 220.0) * 0.95;
+    float s2 = pow(max(dot(N, normalize(L2 + V)), 0.0), 120.0) * 0.55;
+    float s3 = pow(max(dot(N, normalize(L3 + V)), 0.0), 160.0) * 0.35;
+
+    float fres = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 2.5);
+    float spec = (s1 + s2 + s3) * (0.55 + 0.45 * fres);
+
+    gl_FragColor = vec4(vec3(spec), 1.0);
+  }
+`;
 
 export function IndustrialGlassCube() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [webglReady, setWebglReady] = useState(true);
+  const mountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const container = containerRef.current;
+    const container = mountRef.current;
     if (!container) return;
 
-    let renderer: THREE.WebGLRenderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: true,
-        alpha: true,
-        powerPreference: "high-performance",
-      });
-    } catch {
-      setWebglReady(false);
-      return;
-    }
-
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: false,
+      powerPreference: "high-performance",
+    });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setClearColor(0x000000, 0);
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.setClearColor(0xffffff, 1);
 
     const canvasEl = renderer.domElement;
     canvasEl.style.width = "100%";
     canvasEl.style.height = "100%";
     canvasEl.style.display = "block";
+    canvasEl.className = "mix-blend-multiply";
     container.appendChild(canvasEl);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-    camera.position.set(0, 0.15, 6.2);
+    const camera = new THREE.PerspectiveCamera(CAMERA_FOV_DEG, 1, 0.1, 60);
+    camera.position.set(0, 0, CAMERA_Z);
 
-    const envTarget = createStudioEnvironment(renderer);
-    scene.environment = envTarget.texture;
+    const tiltGroup = new THREE.Group();
+    tiltGroup.rotation.set(deg2rad(TILT_X_DEG), deg2rad(TILT_Y_DEG), 0);
+    scene.add(tiltGroup);
 
-    // Subtle key & crimson rim lights
-    const keyLight = new THREE.DirectionalLight("#ffffff", 2.2);
-    keyLight.position.set(4, 6, 5);
-    scene.add(keyLight);
+    const spinGroup = new THREE.Group();
+    tiltGroup.add(spinGroup);
 
-    const crimsonRim = new THREE.DirectionalLight("#ff2d42", 2.8);
-    crimsonRim.position.set(-5, -3, 2);
-    scene.add(crimsonRim);
+    const slabGeo = new RoundedBoxGeometry(
+      BLADE_LENGTH,
+      BLADE_WIDTH,
+      BLADE_THICKNESS,
+      3,
+      BLADE_BEVEL
+    );
 
-    const coolRim = new THREE.DirectionalLight("#e2e8f0", 1.2);
-    coolRim.position.set(4, -4, -3);
-    scene.add(coolRim);
+    const halfSize = new THREE.Vector3(
+      BLADE_LENGTH / 2,
+      BLADE_WIDTH / 2,
+      BLADE_THICKNESS / 2
+    );
 
-    // Refractive graphic backdrop inside the scene behind the cube
-    const backdropTexture = createRefractionBackdropTexture();
-    const backdropGeo = new THREE.PlaneGeometry(5.0, 5.0);
-    const backdropMat = new THREE.MeshBasicMaterial({
-      map: backdropTexture,
+    const glassMat = new THREE.ShaderMaterial({
+      uniforms: { uHalfSize: { value: halfSize } },
+      vertexShader: VERTEX_SHADER,
+      fragmentShader: GLASS_FRAGMENT_SHADER,
+      side: THREE.FrontSide,
       transparent: true,
+      depthTest: false,
       depthWrite: false,
+      blending: THREE.CustomBlending,
+      blendEquation: THREE.AddEquation,
+      blendSrc: THREE.ZeroFactor,
+      blendDst: THREE.SrcColorFactor,
     });
-    const backdropPlane = new THREE.Mesh(backdropGeo, backdropMat);
-    backdropPlane.position.set(0, 0, -2.0);
-    scene.add(backdropPlane);
 
-    // Solid optical industrial glass cube with crisp machined bevels
-    const roughnessTex = createIndustrialRoughnessTexture();
-    const cubeGeo = new RoundedBoxGeometry(2.15, 2.15, 2.15, 10, 0.22);
-    const cubeMat = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color("#ffffff"),
-      transmission: 1,
-      opacity: 1,
+    const specMat = new THREE.ShaderMaterial({
+      uniforms: { uHalfSize: { value: halfSize } },
+      vertexShader: VERTEX_SHADER,
+      fragmentShader: SPECULAR_FRAGMENT_SHADER,
+      side: THREE.FrontSide,
       transparent: true,
-      ior: 1.52,
-      thickness: 2.6,
-      dispersion: 5.5,
-      roughness: 0.08,
-      roughnessMap: roughnessTex,
-      bumpMap: roughnessTex,
-      bumpScale: 0.0035,
-      metalness: 0,
-      clearcoat: 1,
-      clearcoatRoughness: 0.04,
-      envMapIntensity: 1.6,
-      attenuationColor: new THREE.Color("#ffd4d9"),
-      attenuationDistance: 4.8,
-      specularIntensity: 1.0,
+      depthTest: false,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
     });
 
-    const cubeMesh = new THREE.Mesh(cubeGeo, cubeMat);
-    cubeMesh.rotation.set(0.38, -0.52, 0.14);
-    scene.add(cubeMesh);
+    const glassMesh = new THREE.InstancedMesh(slabGeo, glassMat, BLADE_COUNT);
+    const specMesh = new THREE.InstancedMesh(slabGeo, specMat, BLADE_COUNT);
+    glassMesh.renderOrder = 1;
+    specMesh.renderOrder = 2;
 
+    const dummy = new THREE.Object3D();
+    dummy.rotation.order = "ZXY";
+    const twistRad = deg2rad(BLADE_TWIST_DEG);
+    const pitchRad = deg2rad(BLADE_PITCH_DEG);
+
+    for (let i = 0; i < BLADE_COUNT; i++) {
+      const theta = (i / BLADE_COUNT) * Math.PI * 2;
+      dummy.position.set(
+        RING_RADIUS * Math.cos(theta),
+        RING_RADIUS * Math.sin(theta),
+        0
+      );
+      dummy.rotation.set(pitchRad, 0, theta + twistRad);
+      dummy.updateMatrix();
+      glassMesh.setMatrixAt(i, dummy.matrix);
+      specMesh.setMatrixAt(i, dummy.matrix);
+    }
+    glassMesh.instanceMatrix.needsUpdate = true;
+    specMesh.instanceMatrix.needsUpdate = true;
+
+    spinGroup.add(glassMesh, specMesh);
+
+    const halfH = CAMERA_Z * Math.tan(deg2rad(CAMERA_FOV_DEG * 0.5));
     const updateSize = () => {
-      const width = container.clientWidth || 360;
-      const height = container.clientHeight || 360;
-      camera.aspect = width / height;
+      const width = container.clientWidth || 1000;
+      const height = container.clientHeight || 600;
+      const aspect = width / height;
+      const halfW = halfH * aspect;
+
+      camera.aspect = aspect;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
-    };
-    updateSize();
 
+      const responsiveScale =
+        Math.min(1.68, halfW * 0.315) * FOOTPRINT_COMPENSATION;
+      tiltGroup.scale.setScalar(responsiveScale);
+      tiltGroup.position.set(-halfW - 0.45, -0.35, 0);
+
+      renderer.render(scene, camera);
+    };
+
+    updateSize();
     const resizeObserver = new ResizeObserver(updateSize);
     resizeObserver.observe(container);
-
-    // Pointer hover tilt & drag-to-spin interaction
-    let isDragging = false;
-    let prevX = 0;
-    let prevY = 0;
-    let dragVelX = 0;
-    let dragVelY = 0;
-    let hoverTargetX = 0;
-    let hoverTargetY = 0;
-    let hoverCurrentX = 0;
-    let hoverCurrentY = 0;
-
-    const onPointerDown = (e: PointerEvent) => {
-      isDragging = true;
-      prevX = e.clientX;
-      prevY = e.clientY;
-      canvasEl.setPointerCapture(e.pointerId);
-    };
-
-    const onPointerMove = (e: PointerEvent) => {
-      const rect = container.getBoundingClientRect();
-      const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
-      const ny = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1;
-      hoverTargetY = nx * 0.22;
-      hoverTargetX = ny * 0.18;
-
-      if (!isDragging) return;
-      const dx = e.clientX - prevX;
-      const dy = e.clientY - prevY;
-      prevX = e.clientX;
-      prevY = e.clientY;
-
-      dragVelY = dx * 0.0085;
-      dragVelX = dy * 0.0085;
-      cubeMesh.rotation.y += dragVelY;
-      cubeMesh.rotation.x += dragVelX;
-    };
-
-    const onPointerUp = (e: PointerEvent) => {
-      if (!isDragging) return;
-      isDragging = false;
-      try {
-        canvasEl.releasePointerCapture(e.pointerId);
-      } catch {
-        // Ignore if pointer already released
-      }
-    };
-
-    const onPointerLeave = () => {
-      hoverTargetX = 0;
-      hoverTargetY = 0;
-    };
-
-    canvasEl.addEventListener("pointerdown", onPointerDown);
-    canvasEl.addEventListener("pointermove", onPointerMove);
-    canvasEl.addEventListener("pointerup", onPointerUp);
-    canvasEl.addEventListener("pointercancel", onPointerUp);
-    canvasEl.addEventListener("pointerleave", onPointerLeave);
 
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    let rafId = 0;
-    let elapsed = 0;
-    let lastTime = performance.now();
+    let rafId: number | null = null;
+    let isVisible = true;
+    let prevTime = performance.now();
 
-    const animate = (now: number) => {
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
-      elapsed += dt;
+    const tick = (now: number) => {
+      rafId = null;
+      if (!isVisible || document.hidden || prefersReducedMotion) return;
 
-      if (!isDragging) {
-        cubeMesh.rotation.y += dragVelY;
-        cubeMesh.rotation.x += dragVelX;
-        dragVelX *= 0.92;
-        dragVelY *= 0.92;
+      const delta = Math.min(0.05, (now - prevTime) * 0.001);
+      prevTime = now;
 
-        if (!prefersReducedMotion) {
-          cubeMesh.rotation.y += dt * 0.28;
-          cubeMesh.rotation.x += Math.sin(elapsed * 0.65) * dt * 0.06;
-          cubeMesh.position.y = Math.sin(elapsed * 1.1) * 0.08;
-        }
-      }
-
-      hoverCurrentX += (hoverTargetX - hoverCurrentX) * 0.08;
-      hoverCurrentY += (hoverTargetY - hoverCurrentY) * 0.08;
-      camera.position.x = hoverCurrentY * 0.8;
-      camera.position.y = 0.15 - hoverCurrentX * 0.7;
-      camera.lookAt(0, 0, 0);
-
+      spinGroup.rotation.z -= delta * SPIN_RAD_PER_SEC;
       renderer.render(scene, camera);
-      rafId = window.requestAnimationFrame(animate);
+      rafId = requestAnimationFrame(tick);
     };
 
-    rafId = window.requestAnimationFrame(animate);
+    const startLoop = () => {
+      if (prefersReducedMotion || !isVisible || document.hidden || rafId !== null) {
+        return;
+      }
+      prevTime = performance.now();
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const stopLoop = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        stopLoop();
+      } else {
+        startLoop();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true;
+        if (isVisible) {
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      },
+      { threshold: 0.01 }
+    );
+    intersectionObserver.observe(container);
+
+    startLoop();
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stopLoop();
       resizeObserver.disconnect();
-      canvasEl.removeEventListener("pointerdown", onPointerDown);
-      canvasEl.removeEventListener("pointermove", onPointerMove);
-      canvasEl.removeEventListener("pointerup", onPointerUp);
-      canvasEl.removeEventListener("pointercancel", onPointerUp);
-      canvasEl.removeEventListener("pointerleave", onPointerLeave);
+      intersectionObserver.disconnect();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
 
-      cubeGeo.dispose();
-      cubeMat.dispose();
-      roughnessTex.dispose();
-      backdropGeo.dispose();
-      backdropMat.dispose();
-      backdropTexture.dispose();
-      envTarget.dispose();
+      slabGeo.dispose();
+      glassMat.dispose();
+      specMat.dispose();
       renderer.dispose();
 
       if (canvasEl.parentNode === container) {
@@ -419,20 +412,11 @@ export function IndustrialGlassCube() {
     };
   }, []);
 
-  if (!webglReady) {
-    return (
-      <div className="flex h-[300px] w-full items-center justify-center sm:h-[360px] lg:h-[430px]">
-        <div className="h-48 w-48 rotate-12 rounded-3xl border border-[#D73948]/30 bg-gradient-to-br from-white via-rose-50 to-slate-100 shadow-lg" />
-      </div>
-    );
-  }
-
   return (
     <div
-      ref={containerRef}
-      aria-label="نمای سه‌بعدی مکعب شیشه‌ای صنعتی — برای چرخاندن بکشید"
-      title="برای چرخاندن مکعب بکشید"
-      className="relative h-[300px] w-full cursor-grab touch-none select-none active:cursor-grabbing sm:h-[360px] lg:h-[430px]"
+      ref={mountRef}
+      aria-hidden="true"
+      className="pointer-events-none relative h-full w-full overflow-hidden select-none"
     />
   );
 }
