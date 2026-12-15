@@ -18,7 +18,7 @@ function TorobBrandLogo() {
           className="h-5 w-5"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.1"
+          strokeWidth="1.75"
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"

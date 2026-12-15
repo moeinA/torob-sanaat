@@ -506,7 +506,7 @@ export function UnifiedSearchHero() {
                       className="h-6 w-6"
                       fill="none"
                       stroke="currentColor"
-                      strokeWidth="2.1"
+                      strokeWidth="1.75"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       aria-hidden="true"
