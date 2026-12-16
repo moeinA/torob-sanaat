@@ -25,7 +25,7 @@ SLIDES = [
     },
     {
         "eyebrow": "03  ·  SOLUTION & DECISIONS",
-        "title": "Three connected layers, zero fake data.",
+        "title": "Four connected layers, zero fake data.",
         "desc": (
             "Combined a single-page AI Answer Engine, a verified directory of real Iranian industrial "
             "zones and workshops, and paid engineering mentors — choosing asset-light direct inquiry "
@@ -35,7 +35,7 @@ SLIDES = [
             ("01", "Problem from\nExperience", "Target the\nUnknown-SKU gap", "Product Design"),
             ("02", "Describe\nto AI", "PRD, flows &\nnon-goals", "Antigravity"),
             ("03", "Market\nResearch", "Pure discovery,\nno escrow", "Web Search"),
-            ("04", "IA &\nWireframes", "3 layers: AI,\nshops, mentors", "Specs & Flows"),
+            ("04", "IA &\nWireframes", "4 layers: AI,\nzones, shops, mentors", "Specs & Flows"),
             ("05", "First\nVersion", "Fast RTL static\nprototype", "Next.js 15"),
             ("06", "UX\nPolish", "Answer Engine,\nbento, Dark Mode", "Nano Banana"),
             ("07", "Live AI &\nReal Data", "Grounded RAG\n& guardrails", "Workers AI + D1"),
