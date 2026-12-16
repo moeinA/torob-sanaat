@@ -44,10 +44,7 @@ SLIDES = [
     {
         "eyebrow": "04  ·  DEMO",
         "title": "TorobSanaat Live",
-        "desc": (
-            "Live walkthrough of the AI Answer Engine, off-topic & Shiraz city guardrails, "
-            "3×3 bento grid, workshop PDP modals, mobile drawer, and Dark Mode."
-        ),
+        "desc": "",
         "link_label": "torob-sanaat.moeinabolhasanib.workers.dev ↗",
         "link_url": "https://torob-sanaat.moeinabolhasanib.workers.dev",
         "mockup": "docs/assets/home-mockup.png",
@@ -184,13 +181,12 @@ def build_slide_xml(slide_data, index, total):
     ]
 
     if slide_data.get("mockup"):
-        # Split layout: Left text column + Right browser-framed homepage mockup
+        # Split layout: Left clean title + live link + Right browser-framed homepage mockup
         left_w = 4350000
         shapes.extend([
-            make_text_shape(3, "Eyebrow", margin_x, 1250000, left_w, 340000, slide_data["eyebrow"], 13, "E6394D", bold=True, line_spc_pct=110000),
-            make_text_shape(4, "Title", margin_x, 1680000, left_w, 680000, slide_data["title"], 36, "F8FAFC", bold=True, line_spc_pct=105000),
-            make_text_shape(5, "Description", margin_x, 2500000, left_w - 150000, 1750000, slide_data["desc"], 16, "CBD5E1", bold=False, line_spc_pct=125000),
-            make_text_shape(15, "LiveUrl", margin_x, 4420000, left_w, 380000, slide_data["link_label"], 13, "E6394D", bold=True, line_spc_pct=115000, hlink_rid="rId3"),
+            make_text_shape(3, "Eyebrow", margin_x, 2250000, left_w, 340000, slide_data["eyebrow"], 13, "E6394D", bold=True, line_spc_pct=110000),
+            make_text_shape(4, "Title", margin_x, 2700000, left_w, 720000, slide_data["title"], 40, "F8FAFC", bold=True, line_spc_pct=105000),
+            make_text_shape(15, "LiveUrl", margin_x, 3620000, left_w, 380000, slide_data["link_label"], 14, "E6394D", bold=True, line_spc_pct=115000, hlink_rid="rId3"),
         ])
 
         # Browser frame on right side
