@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { MapPin, Search, SlidersHorizontal, X } from "lucide-react";
+import { MapPin, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import {
   INDUSTRIAL_ZONES,
   MANUFACTURING_METHODS,
@@ -442,9 +442,9 @@ function WorkshopsContent() {
           </div>
         </div>
 
-        {/* Search bar on top of the workshops list */}
-        <div className="mt-4 border-b border-slate-100 pb-5">
-          <div className="relative">
+        {/* Search bar + Talk to AI CTA on top of the workshops list */}
+        <div className="mt-4 flex flex-col gap-2.5 border-b border-slate-100 pb-5 sm:flex-row sm:items-center">
+          <div className="relative flex-1">
             <Search className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
@@ -465,6 +465,13 @@ function WorkshopsContent() {
               </button>
             )}
           </div>
+          <Link
+            href="/"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#D73948] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#BE2B39] sm:text-sm"
+          >
+            <Sparkles className="h-4 w-4" />
+            <span>گفتگو با هوش مصنوعی</span>
+          </Link>
         </div>
 
         {/* Grouped by location */}

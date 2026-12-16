@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { ArrowLeft, Factory, Menu, Search, X } from "lucide-react";
+import { ArrowLeft, Menu, Search, X } from "lucide-react";
 import { MANUFACTURING_METHODS } from "@/lib/taxonomy";
 import { TorobGearLogo } from "@/components/TorobGearLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -142,7 +142,6 @@ export function Navbar() {
     pathname === "/workshops" ||
     pathname === "/search";
   const containerWidthClass = "max-w-[1440px]";
-  const isWorkshopsActive = pathname === "/workshops" || pathname?.startsWith("/zones");
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-sm">
@@ -158,30 +157,9 @@ export function Navbar() {
             </Suspense>
           </div>
         ) : (
-          /* Inner pages header: logo + primary nav links (+ search bar when not hidden) */
+          /* Inner pages header: logo (+ search bar when not hidden) */
           <div className="flex min-w-0 flex-1 items-center gap-4 lg:gap-6">
             <TorobBrandLogo />
-
-            <nav
-              aria-label="ناوبری اصلی"
-              className="hidden items-center gap-1.5 border-r border-slate-200 pr-4 md:flex"
-            >
-              <Link
-                href="/workshops"
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
-                  isWorkshopsActive
-                    ? "bg-[#FEF2F3] text-[#D73948]"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                }`}
-              >
-                <Factory
-                  className={`h-4 w-4 ${
-                    isWorkshopsActive ? "text-[#D73948]" : "text-slate-400"
-                  }`}
-                />
-                <span>لیست کارگاه‌ها</span>
-              </Link>
-            </nav>
 
             {!hideHeaderSearch && (
               <div className="hidden min-w-0 flex-1 md:flex">
@@ -235,21 +213,6 @@ export function Navbar() {
               </Suspense>
             </div>
           )}
-
-          <div className="mb-3 flex flex-wrap gap-2 border-b border-slate-100 pb-3">
-            <Link
-              href="/workshops"
-              onClick={() => setMobileOpen(false)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
-                isWorkshopsActive
-                  ? "border-[#D73948]/40 bg-[#FEF2F3] text-[#D73948]"
-                  : "border-slate-200 bg-white text-slate-700"
-              }`}
-            >
-              <Factory className="h-3.5 w-3.5 text-[#D73948]" />
-              <span>لیست کارگاه‌ها</span>
-            </Link>
-          </div>
 
           <div>
             <p className="mb-2 px-1 text-[11px] font-semibold text-slate-400">
