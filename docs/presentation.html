@@ -316,6 +316,57 @@
       height: auto;
     }
 
+    /* 7-step Process Flow (Slide 3) */
+    .process-flow {
+      margin-top: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 8px;
+      max-width: 1080px;
+    }
+
+    .flow-step {
+      flex: 1 1 118px;
+      min-width: 112px;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .flow-step.highlight {
+      border-color: rgba(215, 57, 72, 0.55);
+      background: var(--accent-soft);
+    }
+
+    .flow-num {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .flow-label {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    .flow-arrow {
+      display: inline-flex;
+      align-items: center;
+      color: var(--muted);
+      font-size: 14px;
+      opacity: 0.55;
+      user-select: none;
+    }
+
     /* Bottom Bar */
     .bottombar {
       position: fixed;
@@ -445,6 +496,42 @@
       <p class="desc">
         Combined a single-page AI Answer Engine, a verified directory of real Iranian industrial zones and workshops, and paid engineering mentors — choosing asset-light direct inquiry over escrow, honest CTAs over fake prices, and strict off-topic &amp; city guardrails.
       </p>
+      <div class="process-flow" aria-label="Product building process">
+        <div class="flow-step">
+          <span class="flow-num">01</span>
+          <span class="flow-label">Problem from Experience</span>
+        </div>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <div class="flow-step">
+          <span class="flow-num">02</span>
+          <span class="flow-label">Describe to AI</span>
+        </div>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <div class="flow-step">
+          <span class="flow-num">03</span>
+          <span class="flow-label">Market Research</span>
+        </div>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <div class="flow-step">
+          <span class="flow-num">04</span>
+          <span class="flow-label">IA &amp; Wireframes</span>
+        </div>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <div class="flow-step">
+          <span class="flow-num">05</span>
+          <span class="flow-label">First Version</span>
+        </div>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <div class="flow-step">
+          <span class="flow-num">06</span>
+          <span class="flow-label">UX Polish</span>
+        </div>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <div class="flow-step highlight">
+          <span class="flow-num">07</span>
+          <span class="flow-label">Live AI &amp; Real Data</span>
+        </div>
+      </div>
     </section>
 
     <!-- Slide 4: Demo -->

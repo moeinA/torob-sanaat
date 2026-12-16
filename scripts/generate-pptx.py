@@ -31,6 +31,15 @@ SLIDES = [
             "zones and workshops, and paid engineering mentors — choosing asset-light direct inquiry "
             "over escrow, honest CTAs over fake prices, and strict off-topic & city guardrails."
         ),
+        "process": [
+            ("01", "Problem from\nExperience"),
+            ("02", "Describe\nto AI"),
+            ("03", "Market\nResearch"),
+            ("04", "IA &\nWireframes"),
+            ("05", "First\nVersion"),
+            ("06", "UX\nPolish"),
+            ("07", "Live AI &\nReal Data"),
+        ],
     },
     {
         "eyebrow": "04  ·  DEMO",
@@ -205,11 +214,42 @@ def build_slide_xml(slide_data, index, total):
             make_pic_shape(14, "HomeMockup", pic_x, pic_y, pic_w, pic_h, "rId2"),
         ])
     else:
+        has_process = bool(slide_data.get("process"))
+        eyebrow_y = 820000 if has_process else 1180000
+        title_y = 1220000 if has_process else 1620000
+        title_sz = 38 if has_process else 42
+        desc_y = 2600000 if has_process else 3360000
+        desc_sz = 17 if has_process else 20
+
         shapes.extend([
-            make_text_shape(3, "Eyebrow", margin_x, 1180000, content_w, 360000, slide_data["eyebrow"], 13, "E6394D", bold=True, line_spc_pct=110000),
-            make_text_shape(4, "Title", margin_x, 1620000, content_w, 1450000, slide_data["title"], 42, "F8FAFC", bold=True, line_spc_pct=105000),
-            make_text_shape(5, "Description", margin_x, 3360000, content_w - 400000, 1700000, slide_data["desc"], 20, "CBD5E1", bold=False, line_spc_pct=125000),
+            make_text_shape(3, "Eyebrow", margin_x, eyebrow_y, content_w, 340000, slide_data["eyebrow"], 13, "E6394D", bold=True, line_spc_pct=110000),
+            make_text_shape(4, "Title", margin_x, title_y, content_w, 1250000, slide_data["title"], title_sz, "F8FAFC", bold=True, line_spc_pct=105000),
+            make_text_shape(5, "Description", margin_x, desc_y, content_w - 200000, 1450000, slide_data["desc"], desc_sz, "CBD5E1", bold=False, line_spc_pct=125000),
         ])
+
+        if has_process:
+            steps = slide_data["process"]
+            n_steps = len(steps)
+            arrow_w = 190000
+            box_w = int((content_w - arrow_w * (n_steps - 1)) / n_steps)
+            box_h = 1080000
+            flow_y = 4420000
+            sid = 20
+            for i, (num_str, label_str) in enumerate(steps):
+                bx = margin_x + i * (box_w + arrow_w)
+                is_last = i == n_steps - 1
+                fill_hex = "2A1420" if is_last else "111827"
+                stroke_hex = "D73948" if is_last else "273549"
+                shapes.append(make_rect_shape(sid, f"FlowBox{i+1}", bx, flow_y, box_w, box_h, fill_hex, stroke_hex=stroke_hex, radius=True))
+                sid += 1
+                shapes.append(make_text_shape(sid, f"FlowNum{i+1}", bx + 110000, flow_y + 120000, box_w - 220000, 240000, num_str, 10, "E6394D", bold=True, line_spc_pct=100000))
+                sid += 1
+                shapes.append(make_text_shape(sid, f"FlowLabel{i+1}", bx + 110000, flow_y + 390000, box_w - 220000, 580000, label_str, 12, "F8FAFC", bold=True, line_spc_pct=118000))
+                sid += 1
+                if i < n_steps - 1:
+                    shapes.append(make_text_shape(sid, f"FlowArrow{i+1}", bx + box_w, flow_y + 390000, arrow_w, 320000, "→", 13, "64748B", bold=True, align="ctr", line_spc_pct=100000))
+                    sid += 1
+
         if slide_data.get("link_url"):
             shapes.append(
                 make_text_shape(15, "SlideLink", margin_x, 5150000, content_w, 400000, slide_data["link_label"], 16, "E6394D", bold=True, line_spc_pct=115000, hlink_rid="rId2")
