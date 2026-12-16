@@ -25,7 +25,7 @@ SLIDES = [
     },
     {
         "eyebrow": "03  ·  SOLUTION & DECISIONS",
-        "title": "Four connected layers, zero fake data.",
+        "title": "Four connected layers, built on real supply.",
         "desc": (
             "Combined a single-page AI Answer Engine, a verified directory of real Iranian industrial "
             "zones and workshops, and paid engineering mentors — choosing asset-light direct inquiry "
