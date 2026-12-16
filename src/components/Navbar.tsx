@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { ArrowLeft, Factory, Menu, Search, UserCheck, X } from "lucide-react";
+import { ArrowLeft, Factory, Menu, Search, X } from "lucide-react";
 import { MANUFACTURING_METHODS } from "@/lib/taxonomy";
 import { TorobGearLogo } from "@/components/TorobGearLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -140,11 +140,9 @@ export function Navbar() {
     isHome ||
     pathname === "/answer" ||
     pathname === "/workshops" ||
-    pathname === "/mentors" ||
     pathname === "/search";
   const containerWidthClass = "max-w-[1440px]";
   const isWorkshopsActive = pathname === "/workshops" || pathname?.startsWith("/zones");
-  const isMentorsActive = pathname === "/mentors";
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-sm">
@@ -182,21 +180,6 @@ export function Navbar() {
                   }`}
                 />
                 <span>لیست کارگاه‌ها</span>
-              </Link>
-              <Link
-                href="/mentors"
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
-                  isMentorsActive
-                    ? "bg-[#FEF2F3] text-[#D73948]"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                }`}
-              >
-                <UserCheck
-                  className={`h-4 w-4 ${
-                    isMentorsActive ? "text-[#D73948]" : "text-slate-400"
-                  }`}
-                />
-                <span>منتورها</span>
               </Link>
             </nav>
 
@@ -265,18 +248,6 @@ export function Navbar() {
             >
               <Factory className="h-3.5 w-3.5 text-[#D73948]" />
               <span>لیست کارگاه‌ها</span>
-            </Link>
-            <Link
-              href="/mentors"
-              onClick={() => setMobileOpen(false)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
-                isMentorsActive
-                  ? "border-[#D73948]/40 bg-[#FEF2F3] text-[#D73948]"
-                  : "border-slate-200 bg-white text-slate-700"
-              }`}
-            >
-              <UserCheck className="h-3.5 w-3.5 text-[#D73948]" />
-              <span>منتورها</span>
             </Link>
           </div>
 

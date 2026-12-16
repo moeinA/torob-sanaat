@@ -15,9 +15,6 @@ export function Footer() {
             <Link href="/workshops" className="hover:text-slate-900">
               کارگاه‌ها
             </Link>
-            <Link href="/mentors" className="hover:text-slate-900">
-              مشاور هوشمند و منتورها
-            </Link>
             <a
               href="https://github.com/moeinA/torob-sanaat"
               target="_blank"

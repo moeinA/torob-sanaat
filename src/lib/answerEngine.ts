@@ -51,9 +51,9 @@ export function buildCompactAnswer(
 ): string {
   const methodNames = methods.map(methodTitle).join(" و ");
   if (mode === "vague") {
-    return `این ایده هنوز در سطح یک محصول کامل است و برای انتخاب مستقیم کارگاه نیاز به تفکیک اجزا دارد؛ معمولاً از ترکیب ${methodNames} شروع می‌شود. پیش از سفارش ساخت، تعیین تیراژ اولیه، قطعات استاندارد بازاری و نقشه سه‌بعدی (STEP) از هزینه‌های اشتباه جلوگیری می‌کند. بهترین قدم بعدی یک جلسه کوتاه با منتورهای زیر و بررسی کارگاه‌های مرتبط است.`;
+    return `این ایده هنوز در سطح یک محصول کامل است و برای انتخاب مستقیم کارگاه نیاز به تفکیک اجزا دارد؛ معمولاً از ترکیب ${methodNames} شروع می‌شود. پیش از سفارش ساخت، تعیین تیراژ اولیه، قطعات استاندارد بازاری و نقشه سه‌بعدی (STEP) از هزینه‌های اشتباه جلوگیری می‌کند. می‌توانید مشخصات کارگاه‌های مرتبط زیر را بررسی کنید و مستقیم برای برآورد اولیه تماس بگیرید.`;
   }
-  return `برای این نیاز، بهترین مسیر استفاده از ${methodNames} است که تعادل مناسبی بین دقت ابعادی، کیفیت سطح و هزینه تولید ایجاد می‌کند. پیش از ارسال سفارش به کارگاه، آماده‌سازی نقشه دقیق (STEP یا DXF) و مشخص‌کردن جنس، تلرانس و تیراژ باعث دریافت استعلام دقیق‌تر می‌شود. می‌توانید مستقیم از کارگاه‌های پیشنهادی زیر استعلام بگیرید یا قبل از ساخت با منتورهای مرتبط مشورت کنید.`;
+  return `برای این نیاز، بهترین مسیر استفاده از ${methodNames} است که تعادل مناسبی بین دقت ابعادی، کیفیت سطح و هزینه تولید ایجاد می‌کند. پیش از ارسال سفارش به کارگاه، آماده‌سازی نقشه دقیق (STEP یا DXF) و مشخص‌کردن جنس، تلرانس و تیراژ باعث دریافت استعلام دقیق‌تر می‌شود. می‌توانید مستقیم از کارگاه‌های پیشنهادی زیر استعلام بگیرید.`;
 }
 
 export function rankWorkshopsForAnswer(
@@ -212,10 +212,10 @@ function rankMentorsForAnswer(
   return (matched.length > 0 ? matched : DEMO_MENTORS).slice(0, 3);
 }
 
-export type AnswerResultKind = "workshops" | "zones" | "mentors" | "off_topic";
+export type AnswerResultKind = "workshops" | "zones" | "off_topic";
 
 const OFF_TOPIC_RESPONSE_FA =
-  "این سوال به حوزه کاری ترب‌صنعت مرتبط نیست. من فقط می‌توانم درباره ساخت قطعات و محصولات، انتخاب روش تولید، کارگاه‌ها و ماشین‌آلات صنعتی یا معرفی منتور ساخت به شما کمک کنم.";
+  "این سوال به حوزه کاری ترب‌صنعت مرتبط نیست. من فقط می‌توانم درباره ساخت قطعات و محصولات، انتخاب روش تولید، کارگاه‌ها و شهرک‌های صنعتی به شما کمک کنم.";
 
 const OFF_TOPIC_PATTERN =
   /سالاد|غذا|آشپزی|پیتزا|کیک|خورشت|قرمه|قیمه|برنج|شیرینی|قهوه|چای|رستوران|دستور پخت|آب\s*و\s*هوا|هواشناسی|فوتبال|فیلم|سریال|آهنگ|موسیقی|شعر|داستان|جوک|لطیفه|طالع|فال|رژیم|لاغر|پزشک|دارو|بیماری|سفر|تور|بلیط|هتل|ارز|دلار|بیت\s*کوین|سهام|بورس|ترجمه|تکلیف|امتحان|انشا/;
@@ -288,25 +288,11 @@ export function generateAnswerTurn(query: string, existingId?: string): ChatTurn
     /شهرک|قطب صنعتی|منطقه صنعتی|کدوم شهرک|کجا برم|کجاست|آدرس شهرک|بازار آهن/.test(
       normalized
     );
-  const asksForMentor =
-    /منتور|مشاور|متخصص|مهندس|استادکار|مشورت|راهنمایی|طراحی قالب|بررسی نقشه|dfm/.test(
-      normalized
-    ) || guidance.mode === "vague";
 
-  let resultKind: AnswerResultKind = "workshops";
-  if (asksForZone) {
-    resultKind = "zones";
-  } else if (asksForMentor) {
-    resultKind = "mentors";
-  }
+  const resultKind: AnswerResultKind = asksForZone ? "zones" : "workshops";
 
   const workshops = rankWorkshopsForAnswer(query, guidance.recommendedMethods).slice(0, 3);
   const zones = rankZonesForAnswer(query, guidance.recommendedMethods);
-  const mentors = rankMentorsForAnswer(
-    query,
-    guidance.recommendedMentorIds,
-    guidance.recommendedMethods
-  );
 
   const primaryMethod = intent.detectedMethodId ?? guidance.recommendedMethods[0];
   const workshopParams = new URLSearchParams();
@@ -323,16 +309,6 @@ export function generateAnswerTurn(query: string, existingId?: string): ChatTurn
     answerText = `بر اساس نیاز شما، مهم‌ترین قطب‌های صنعتی مرتبط ${zoneNames} هستند. روی هر شهرک کلیک کنید تا نقشه، مسیر دسترسی و کارگاه‌های همان منطقه را ببینید.`;
     seeAllLabelFa = "مشاهده همه کارگاه‌ها";
     seeAllHref = "/workshops";
-  } else if (resultKind === "mentors") {
-    if (guidance.mode !== "vague") {
-      const mentorNames = mentors
-        .slice(0, 2)
-        .map((m) => m.nameFa)
-        .join(" و ");
-      answerText = `برای بررسی فنی، کاهش هزینه ساخت و انتخاب مسیر درست، مشورت با متخصصانی مثل ${mentorNames} پیشنهاد می‌شود.`;
-    }
-    seeAllLabelFa = "مشاهده همه منتورها";
-    seeAllHref = `/mentors?q=${encodeURIComponent(query.trim())}`;
   }
 
   return {
@@ -343,7 +319,7 @@ export function generateAnswerTurn(query: string, existingId?: string): ChatTurn
     answerText,
     workshops,
     zones,
-    mentors,
+    mentors: [],
     seeAllLabelFa,
     seeAllHref,
   };
@@ -433,23 +409,8 @@ export async function fetchLlmAnswerTurn(
           ].slice(0, 3)
         : fallback.zones;
 
-    const llmMentors = (data.mentorIds ?? [])
-      .map((id) => DEMO_MENTORS.find((m) => m.id === id))
-      .filter((m): m is Mentor => Boolean(m));
-    const mentors =
-      llmMentors.length > 0
-        ? [
-            ...llmMentors,
-            ...fallback.mentors.filter(
-              (fb) => !llmMentors.some((m) => m.id === fb.id)
-            ),
-          ].slice(0, 3)
-        : fallback.mentors;
-
     const resultKind: AnswerResultKind =
-      data.resultKind === "zones" ||
-      data.resultKind === "mentors" ||
-      data.resultKind === "workshops"
+      data.resultKind === "zones" || data.resultKind === "workshops"
         ? data.resultKind
         : fallback.resultKind;
 
@@ -458,15 +419,9 @@ export async function fetchLlmAnswerTurn(
     if (llmZones[0]) params.set("zone", llmZones[0].id);
     if (query.trim()) params.set("q", query.trim());
 
-    let seeAllLabelFa = "مشاهده همه کارگاه‌ها";
-    let seeAllHref = `/workshops?${params.toString()}`;
-    if (resultKind === "mentors") {
-      seeAllLabelFa = "مشاهده همه منتورها";
-      seeAllHref = `/mentors?q=${encodeURIComponent(query.trim())}`;
-    } else if (resultKind === "zones") {
-      seeAllLabelFa = "مشاهده همه کارگاه‌ها";
-      seeAllHref = "/workshops";
-    }
+    const seeAllLabelFa = "مشاهده همه کارگاه‌ها";
+    const seeAllHref =
+      resultKind === "zones" ? "/workshops" : `/workshops?${params.toString()}`;
 
     return {
       id: turnId,
@@ -476,7 +431,7 @@ export async function fetchLlmAnswerTurn(
       answerText: data.answerFa.trim(),
       workshops,
       zones,
-      mentors,
+      mentors: [],
       seeAllLabelFa,
       seeAllHref,
     };

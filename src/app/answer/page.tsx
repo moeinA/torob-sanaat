@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Sparkles, UserCheck, X } from "lucide-react";
+import { ArrowLeft, Sparkles, X } from "lucide-react";
 import {
   INDUSTRIAL_ZONES,
   MANUFACTURING_METHODS,
@@ -289,14 +289,6 @@ function AnswerPageContent() {
                   </p>
                 )}
               </div>
-
-              <Link
-                href={`/mentors?q=${encodeURIComponent(urlQuery)}`}
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-[#D73948]/50 hover:bg-[#FEF2F3] hover:text-[#D73948]"
-              >
-                <UserCheck className="h-3.5 w-3.5 text-[#D73948]" />
-                <span>دریافت راهنمایی ساخت</span>
-              </Link>
             </section>
           )}
 

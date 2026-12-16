@@ -7,11 +7,9 @@ import {
   Factory,
   MapPin,
   Sparkles,
-  UserCheck,
   X,
 } from "lucide-react";
-import { MANUFACTURING_METHODS, toPersianDigits } from "@/lib/taxonomy";
-import { formatToman } from "@/lib/mentors";
+import { toPersianDigits } from "@/lib/taxonomy";
 import { DEMO_WORKSHOPS } from "@/lib/workshops";
 import {
   createPendingTurn,
@@ -21,10 +19,6 @@ import {
 } from "@/lib/answerEngine";
 import { WorkshopCard } from "@/components/WorkshopCard";
 import { TorobGearLogo } from "@/components/TorobGearLogo";
-
-function methodTitle(id: string): string {
-  return MANUFACTURING_METHODS.find((m) => m.id === id)?.titleFa ?? id;
-}
 
 const TYPEWRITER_PHRASES = [
   "می‌خوام ۵۰ قاب آلومینیومی ضدآب بسازم، چه روشی بهتره؟",
@@ -119,14 +113,6 @@ function ChatTurnView({
             />
             <span>پاسخ ترب‌صنعت</span>
           </span>
-
-          <Link
-            href={`/mentors?q=${encodeURIComponent(turn.query)}`}
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:border-[#D73948]/50 hover:bg-[#FEF2F3] hover:text-[#D73948]"
-          >
-            <UserCheck className="h-3.5 w-3.5 text-[#D73948]" />
-            <span>دریافت راهنمایی ساخت</span>
-          </Link>
         </div>
 
         <div className="min-h-[28px]">
@@ -270,95 +256,6 @@ function ChatTurnView({
                       <WorkshopCard ws={ws} />
                     </div>
                   ))}
-                </div>
-              </div>
-            )}
-
-            {/* Mentors block (always shown alongside workshops, max 2-3) */}
-            {turn.mentors.length > 0 && (
-              <div>
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-bold text-slate-700 sm:text-sm">
-                    منتورهای پیشنهادی برای مشاوره ({toPersianDigits(Math.min(turn.mentors.length, turn.resultKind === "mentors" ? 3 : 2))})
-                  </p>
-                  <Link
-                    href={`/mentors?q=${encodeURIComponent(turn.query)}`}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#D73948] hover:underline"
-                  >
-                    <span>مشاهده همه منتورها</span>
-                    <ArrowLeft className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-
-                <div
-                  className={`grid grid-cols-1 gap-3.5 sm:grid-cols-2 ${
-                    turn.resultKind === "mentors" ? "lg:grid-cols-3" : "lg:grid-cols-2"
-                  }`}
-                >
-                  {turn.mentors
-                    .slice(0, turn.resultKind === "mentors" ? 3 : 2)
-                    .map((mentor, idx) => (
-                      <div
-                        key={mentor.id}
-                        style={{ transitionDelay: `${(idx + 2) * 100}ms` }}
-                        className={`transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                          cardsRevealed
-                            ? "translate-y-0 scale-100 opacity-100"
-                            : "translate-y-5 scale-[0.97] opacity-0"
-                        }`}
-                      >
-                        <div className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-slate-300">
-                          <div className="flex items-center gap-3">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={mentor.avatarUrl}
-                              alt={mentor.nameFa}
-                              className="h-12 w-12 shrink-0 rounded-full border border-slate-100 object-cover"
-                            />
-                            <div className="min-w-0 flex-1">
-                              <h3 className="truncate text-sm font-bold text-slate-900">
-                                {mentor.nameFa}
-                              </h3>
-                              <p className="mt-0.5 truncate text-xs text-slate-600">
-                                {mentor.titleFa}
-                              </p>
-                              <p className="mt-0.5 text-xs text-slate-500">
-                                {toPersianDigits(mentor.yearsExperience)} سال سابقه •{" "}
-                                {mentor.cityFa}
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="mt-3 flex flex-wrap gap-1.5">
-                            {mentor.specialties.slice(0, 2).map((sp) => (
-                              <span
-                                key={sp}
-                                className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"
-                              >
-                                {methodTitle(sp)}
-                              </span>
-                            ))}
-                          </div>
-
-                          <div className="mt-auto pt-4">
-                            <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
-                              <p className="text-xs font-bold text-slate-900 tnum">
-                                {formatToman(mentor.consultationFeeToman)}{" "}
-                                <span className="font-normal text-slate-600">
-                                  تومان / {toPersianDigits(mentor.sessionDurationMin)} دقیقه
-                                </span>
-                              </p>
-                              <Link
-                                href={`/mentors?q=${encodeURIComponent(turn.query)}`}
-                                className="shrink-0 rounded-lg bg-[#D73948] px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-[#BE2B39]"
-                              >
-                                رزرو مشاوره
-                              </Link>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
                 </div>
               </div>
             )}
@@ -660,17 +557,10 @@ export function UnifiedSearchHero() {
               <div className="mx-auto max-w-2xl text-center">
                 <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-slate-600 sm:text-base">
                   <span className="font-bold text-slate-900">از ایده تا ساخت؛</span>{" "}
-                  جستجوی کارگاه‌ها و ماشین‌آلات صنعتی ایران، یا دریافت مسیر ساخت و منتور مناسب.
+                  جستجوی هوشمند کارگاه‌ها، ماشین‌آلات و شهرک‌های صنعتی ایران.
                 </p>
 
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 pb-4">
-                  <Link
-                    href="/mentors"
-                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:border-[#D73948]/50 hover:bg-[#FEF2F3] hover:text-[#D73948]"
-                  >
-                    <UserCheck className="h-4 w-4 text-[#D73948]" />
-                    <span>دریافت راهنمایی ساخت</span>
-                  </Link>
                   <Link
                     href="/workshops"
                     className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:border-[#D73948]/50 hover:bg-[#FEF2F3] hover:text-[#D73948]"
