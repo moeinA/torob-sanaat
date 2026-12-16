@@ -32,13 +32,13 @@ SLIDES = [
             "over escrow, honest CTAs over fake prices, and strict off-topic & city guardrails."
         ),
         "process": [
-            ("01", "Problem from\nExperience"),
-            ("02", "Describe\nto AI"),
-            ("03", "Market\nResearch"),
-            ("04", "IA &\nWireframes"),
-            ("05", "First\nVersion"),
-            ("06", "UX\nPolish"),
-            ("07", "Live AI &\nReal Data"),
+            ("01", "Problem from\nExperience", "Target the\nUnknown-SKU gap", "Product Design"),
+            ("02", "Describe\nto AI", "PRD, flows &\nnon-goals", "Antigravity"),
+            ("03", "Market\nResearch", "Pure discovery,\nno escrow", "Web Search"),
+            ("04", "IA &\nWireframes", "3 layers: AI,\nshops, mentors", "Specs & Flows"),
+            ("05", "First\nVersion", "Fast RTL static\nprototype", "Next.js 15"),
+            ("06", "UX\nPolish", "Answer Engine,\nbento, Dark Mode", "Nano Banana"),
+            ("07", "Live AI &\nReal Data", "Grounded RAG\n& guardrails", "Workers AI + D1"),
         ],
     },
     {
@@ -83,15 +83,16 @@ def make_text_shape(shape_id, name, x, y, cx, cy, text, font_size_pt, color_hex,
         b_attr = ' b="1"' if bold else ""
         u_attr = ' u="sng"' if hlink_rid else ""
         hlink_xml = f'<a:hlinkClick r:id="{hlink_rid}"/>' if hlink_rid else ""
+        sz_val = int(round(font_size_pt * 100))
         if line == "":
             paragraphs.append(
                 f'<a:p><a:pPr algn="{align}"><a:lnSpc><a:spcPct val="{line_spc_pct}"/></a:lnSpc></a:pPr>'
-                f'<a:endParaRPr lang="en-US" sz="{font_size_pt * 100}"/></a:p>'
+                f'<a:endParaRPr lang="en-US" sz="{sz_val}"/></a:p>'
             )
         else:
             paragraphs.append(
                 f'<a:p><a:pPr algn="{align}"><a:lnSpc><a:spcPct val="{line_spc_pct}"/></a:lnSpc></a:pPr>'
-                f'<a:r><a:rPr lang="en-US" sz="{font_size_pt * 100}"{b_attr}{u_attr} dirty="0">'
+                f'<a:r><a:rPr lang="en-US" sz="{sz_val}"{b_attr}{u_attr} dirty="0">'
                 f'<a:solidFill><a:srgbClr val="{color_hex}"/></a:solidFill>'
                 f'<a:latin typeface="Inter"/><a:ea typeface="Inter"/><a:cs typeface="PelakFA"/>'
                 f'{hlink_xml}'
@@ -230,24 +231,28 @@ def build_slide_xml(slide_data, index, total):
         if has_process:
             steps = slide_data["process"]
             n_steps = len(steps)
-            arrow_w = 190000
+            arrow_w = 150000
             box_w = int((content_w - arrow_w * (n_steps - 1)) / n_steps)
-            box_h = 1080000
-            flow_y = 4420000
+            box_h = 1860000
+            flow_y = 3980000
             sid = 20
-            for i, (num_str, label_str) in enumerate(steps):
+            for i, (num_str, label_str, decision_str, tool_str) in enumerate(steps):
                 bx = margin_x + i * (box_w + arrow_w)
                 is_last = i == n_steps - 1
                 fill_hex = "2A1420" if is_last else "111827"
                 stroke_hex = "D73948" if is_last else "273549"
                 shapes.append(make_rect_shape(sid, f"FlowBox{i+1}", bx, flow_y, box_w, box_h, fill_hex, stroke_hex=stroke_hex, radius=True))
                 sid += 1
-                shapes.append(make_text_shape(sid, f"FlowNum{i+1}", bx + 110000, flow_y + 120000, box_w - 220000, 240000, num_str, 10, "E6394D", bold=True, line_spc_pct=100000))
+                shapes.append(make_text_shape(sid, f"FlowNum{i+1}", bx + 100000, flow_y + 110000, box_w - 200000, 210000, num_str, 9.5, "E6394D", bold=True, line_spc_pct=100000))
                 sid += 1
-                shapes.append(make_text_shape(sid, f"FlowLabel{i+1}", bx + 110000, flow_y + 390000, box_w - 220000, 580000, label_str, 12, "F8FAFC", bold=True, line_spc_pct=118000))
+                shapes.append(make_text_shape(sid, f"FlowLabel{i+1}", bx + 100000, flow_y + 340000, box_w - 200000, 520000, label_str, 11.5, "F8FAFC", bold=True, line_spc_pct=115000))
+                sid += 1
+                shapes.append(make_text_shape(sid, f"FlowDecision{i+1}", bx + 100000, flow_y + 920000, box_w - 200000, 480000, decision_str, 9.5, "94A3B8", bold=False, line_spc_pct=120000))
+                sid += 1
+                shapes.append(make_text_shape(sid, f"FlowTool{i+1}", bx + 100000, flow_y + 1480000, box_w - 200000, 260000, tool_str, 9, "E6394D", bold=True, line_spc_pct=105000))
                 sid += 1
                 if i < n_steps - 1:
-                    shapes.append(make_text_shape(sid, f"FlowArrow{i+1}", bx + box_w, flow_y + 390000, arrow_w, 320000, "→", 13, "64748B", bold=True, align="ctr", line_spc_pct=100000))
+                    shapes.append(make_text_shape(sid, f"FlowArrow{i+1}", bx + box_w, flow_y + 780000, arrow_w, 300000, "→", 12, "64748B", bold=True, align="ctr", line_spc_pct=100000))
                     sid += 1
 
         if slide_data.get("link_url"):
