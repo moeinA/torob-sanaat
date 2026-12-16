@@ -109,7 +109,7 @@ function ChatTurnView({
       </div>
 
       {/* Elevated, readable AI Answer Card */}
-      <div className="rounded-2xl border border-slate-200/80 bg-gradient-to-l from-[#FEF2F3]/50 via-slate-50/70 to-white p-4 sm:p-5">
+      <div className="rounded-2xl border border-slate-200/80 bg-gradient-to-l from-[#FEF2F3]/50 via-slate-50/70 to-white p-4 sm:p-5 dark:border-slate-700/80 dark:from-[#D73948]/15 dark:via-[#162032] dark:to-[#111827]">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800">
             <Sparkles
