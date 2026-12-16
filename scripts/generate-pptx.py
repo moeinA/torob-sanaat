@@ -9,9 +9,9 @@ SLIDES = [
         "eyebrow": "01  ·  INTRODUCTION",
         "title": "Hi, I’m Moein Abolhasani.",
         "desc": (
-            "Product designer and builder focused on turning messy real-world problems into fast, "
-            "usable AI products. I built TorobSanaat (ترب‌صنعت) for the Torob AI Product Engineer "
-            "challenge to bridge product design and Iranian manufacturing."
+            "Product designer and builder turning messy real-world problems into fast AI products. "
+            "For the Torob AI Product Engineer challenge, I built TorobSanaat (ترب‌صنعت) — moving "
+            "beyond a traditional search engine into an AI answer engine for Iranian manufacturing."
         ),
     },
     {
@@ -27,9 +27,9 @@ SLIDES = [
         "eyebrow": "03  ·  SOLUTION & DECISIONS",
         "title": "Three connected layers, zero fake data.",
         "desc": (
-            "Combined a single-page AI Answer Engine, 15 real industrial zones with 28 real workshops, "
-            "and paid engineering mentors — choosing asset-light direct inquiry over escrow, honest CTAs "
-            "over fake prices, and strict off-topic & city guardrails."
+            "Combined a single-page AI Answer Engine, a verified directory of real Iranian industrial "
+            "zones and workshops, and paid engineering mentors — choosing asset-light direct inquiry "
+            "over escrow, honest CTAs over fake prices, and strict off-topic & city guardrails."
         ),
     },
     {
